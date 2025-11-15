@@ -4,43 +4,104 @@
 #include <ctype.h>
 #include "tokenizer.h"
 
+/* kontrola paru zavorek */
+int brackets_validation(const char *input) {
+    int level, i;
+    char c;
+
+    level = 0;
+
+    for (int i = 0; input[i]; i++) {
+        c = input[i];
+
+        /* komentar ==> zakomentovani celeho zbytku radku */
+        if (c == ';') {
+            while (input[i] && input[i] != '\n')
+                i++;
+            continue;
+        }
+
+        if (c == '(')
+            level++;
+
+        if (c == ')') {
+            level--;
+        }
+    }
+
+    return level == 0;
+}
+
+
 char **tokenize(const char *input, int *count) {
     char **tokens = malloc(256 * sizeof(char*));
     char buffer[256];
     int buf_i = 0;
     int tok_i = 0;
-    int i;
-    for (i = 0; input[i]; i++) {
+    int i = 0;
+
+
+    /* kontrola pameti */
+    if (!tokens) {
+        return NULL;
+    }
+    /* printf("kontrola\n"); */
+    /* kontrola spravneho uzavreni do zavorek*/
+    if (!brackets_validation(input)) {
+        return NULL;
+    }
+
+    while (input[i] != '\0') {
         char c = input[i];
 
-        if (isspace(c))
+        /* komentar ==> zakomentovani celeho zbytku radku */
+        if (c == ';') {
+            while (input[i] != '\0' && input[i] != '\n') /* hlidani konce nebo vynuceneho ukonceni radku*/
+                i++;
             continue;
+        }
 
+        /* preskoceni bilych mist */
+        if (isspace(c)) {
+            i++;
+            continue;
+        }
+
+        /* zavorky */
         if (c == '(' || c == ')') {
-            tokens[tok_i] = malloc(2);
+            tokens[tok_i] = malloc(sizeof(char));
+
+            /* kontrola pameti */
+            if (!tokens[tok_i]) {
+                return NULL;
+            }
             tokens[tok_i][0] = c;
             tokens[tok_i][1] = '\0';
             tok_i++;
+            i++;
             continue;
         }
 
-        buffer[0] = '\0';
+        /* symbol nebo cislo */
         buf_i = 0;
-
-        while (input[i] && !isspace(input[i]) && input[i] != '(' && input[i] != ')') {
+        while (input[i] != '\0' && !isspace(input[i]) && input[i] != '(' &&
+               input[i] != ')' && input[i] != ';')
+        {
             buffer[buf_i++] = input[i++];
         }
+
         buffer[buf_i] = '\0';
-        i--;
 
         tokens[tok_i] = malloc(strlen(buffer) + 1);
         strcpy(tokens[tok_i], buffer);
         tok_i++;
+
     }
 
     *count = tok_i;
     return tokens;
 }
+
 
 void freeTokens(char **tokens, int count) {
     int i;

@@ -7,6 +7,5 @@ add_executable(kiv_pc_lisp
         main.c
         tokenizer.c
         parser.c
-        eval.c
-        env.c
+        filereader.c
 )
