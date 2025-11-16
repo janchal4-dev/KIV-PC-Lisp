@@ -183,7 +183,8 @@ int main(void) {
     env_add_builtin("+", builtin_sum);
     env_add_builtin("set", builtin_set);
 
-    char input[256] = "(+ 1 2 3 )";
+    char input[256] = "(+ 5 ( + 1 2 3))";
+    // char input[256] = "(set x 10)";
     count = 0;
 
     char **toks = tokenize(input, &count);
@@ -197,11 +198,25 @@ int main(void) {
     Value *expr = parse_tokens(toks, &pos, count);
     Value *res = evaluate(expr);
 
-    // if (res->type == TYPE_INTEGER)
-    if (1)
+    if (res->type == TYPE_INTEGER)
         printf("Result = %d\n", *(int*)res->data);
     else
         printf("Error!\n");
+
+
+    char input1[] = "(set x 10)";
+    int cnt1, p1 = 0;
+    char **t1 = tokenize(input1, &cnt1);
+    Value *expr1 = parse_tokens(t1, &p1, cnt1);
+    evaluate(expr1);
+
+    char input2[] = "(+ x 5)";
+    int cnt2, p2 = 0;
+    char **t2 = tokenize(input2, &cnt2);
+    Value *expr2 = parse_tokens(t2, &p2, cnt2);
+    Value *result = evaluate(expr2);
+
+    print_value(result);   // mělo by dát 15
 
     return EXIT_SUCCESS;
 }

@@ -11,7 +11,7 @@
     Value *v = alloc_value(TYPE_FUNCTION, fn);
     env_set(name, v);
 }*/
-
+/*
 typedef struct {
     Value* (*func)(List*);
 } Function;
@@ -31,6 +31,10 @@ void env_add_builtin(char *name, BuiltinFn fn) {
     env_set(name, v);
 }
 */
+void env_add_builtin(char *name, BuiltinFn fn) {
+    Value *v = alloc_value(TYPE_FUNCTION, (void*)fn);
+    env_set(name, v);
+}
 
 List *global_env = NULL;
 

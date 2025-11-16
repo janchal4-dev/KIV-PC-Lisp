@@ -32,5 +32,7 @@ Value *alloc_value(Value_type type, void *data);
 int *allocate_integer(int n);
 
 
+typedef Value* (*BuiltinFn)(List*);
+
 
 #endif
