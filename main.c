@@ -8,6 +8,7 @@
 #include "filereader.h"
 #include "lisp.h"
 #include "list.h"
+#include "evaluation.h"
 
 
 void print_value(Value *v);
@@ -137,7 +138,6 @@ int main(void) {
         print_value(expr);  // debug – zatím klidně jen vypiš, že je to LIST / SYMBOL / INTEGER
         printf("\n");
     }
-
 
     freeTokens(tokens, count);
     free(buffer);

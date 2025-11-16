@@ -10,4 +10,8 @@ add_executable(kiv_pc_lisp
         filereader.c
         list.c
         lisp.c
+        evaluation.h
+        evaluation.c
+        environment.h
+        environment.c
 )

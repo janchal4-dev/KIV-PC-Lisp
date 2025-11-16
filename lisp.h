@@ -5,14 +5,15 @@ typedef enum {
     TYPE_INTEGER,
     TYPE_SYMBOL,
     TYPE_LIST,
-    TYPE_PROCEDURE,
+    TYPE_BINDING,
+    TYPE_FUNCTION,
     TYPE_ERROR
 } Value_type;
 
 
 
 typedef struct {
-    int type;
+    Value_type type;
     void *data;
 } Value;
 
