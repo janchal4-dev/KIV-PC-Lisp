@@ -6,25 +6,90 @@
 #include "tokenizer.h"
 #include "parser.h"
 #include "filereader.h"
+#include "lisp.h"
+#include "list.h"
+
+
+void print_value(Value *v);
+void print_list(List *lst);
+
+void print_value(Value *v) {
+    if (!v) { printf("NULL"); return; }
+
+    switch (v->type) {
+        case TYPE_INTEGER:
+            printf("%d", *(int*)v->data);
+            break;
+        case TYPE_SYMBOL:
+            printf("%s", (char*)v->data);
+            break;
+        case TYPE_LIST: {
+            List *lst = (List*)v->data;
+            printf("(");
+            Node *n = lst->first_node;
+            int first = 1;
+            while (n) {
+                if (!first) printf(" ");
+                print_value(n->value);
+                first = 0;
+                n = n->next_node;
+            }
+            printf(")");
+            break;
+        }
+        default:
+            printf("<unknown>");
+    }
+}
+
+
+void print_list(List *lst) {
+    printf("(");
+    Node *curr = lst->first_node;
+
+    while (curr) {
+        print_value(curr->value);
+        if (curr->next_node)
+            printf(" ");
+        curr = curr->next_node;
+    }
+
+    printf(")");
+}
+
+
 
 
 int main(void) {
     char input[256];
     int count = 0;
-    int i;
+    int i, pos;
     strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2))) (set arr '(5 1 7 3 2 6 4 9 8)) Bush ;Algore \n Clinton");
-
+/*
     char **tokens = tokenize(input, &count);
 
+    /*
     for (i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
     }
+    */
+/*
+    pos = 0;
+    printf("\n--- PARSER OUTPUT ---\n");
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+        printf("EXPR: ");
+        print_value(expr);
+        printf("\n");
+    }
+
 
     freeTokens(tokens, count);
 
 
     /* --- ČTENÍ ZE SOUBORU --- */
-    char *buffer = file_reader("input.txt");
+    /*char *buffer = file_reader("input.txt");
     if (!buffer) {
         printf("Nelze otevřít input.txt\n");
         return 1;
@@ -32,15 +97,51 @@ int main(void) {
     count = 0;
     tokens = tokenize(buffer, &count);
 
-    printf("\n*** TOKENY ZE SOUBORU ***\n");
+    /*
+    printf("\n Tokeny ze souboru\n");
     printf("%d \n",count);
     for (i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
     }
+*/
+
+    /*
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+        printf("EXPR: ");
+        print_value(expr);
+        printf("\n");
+    }
+    */
+
+
+    char *buffer = file_reader("input.txt");
+    if (!buffer) {
+        fprintf(stderr, "Nelze otevřít input.txt\n");
+        return EXIT_FAILURE;
+    }
+    char **tokens = tokenize(buffer, &count);
+
+    printf("Tokenů: %d\n", count);
+    for (i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, tokens[i]);
+    }
+
+    printf("=== EXPR ===\n");
+    pos = 0;
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+
+        print_value(expr);  // debug – zatím klidně jen vypiš, že je to LIST / SYMBOL / INTEGER
+        printf("\n");
+    }
+
 
     freeTokens(tokens, count);
     free(buffer);
-
+    printf("(while swapped (set i 1) (set swapped nil) (while (< i len) (set num1 (nth (- i 1) arr)) (set num2 (nth i arr)) (if (> num1 num2) ((set (nth (- i 1) arr) num2) (set (nth i arr) num1) (set swapped T))) (inc i 1)))");
 
     return EXIT_SUCCESS;
 }

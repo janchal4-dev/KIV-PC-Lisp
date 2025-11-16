@@ -1,6 +1,71 @@
-#include <stdlib.h>
 #include <string.h>
-#include "parser.h"
-#include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 
+#include "parser.h"
+#include "lisp.h"
+#include "list.h"
+
+static int is_integer(const char *s) {
+    /* pokud obsahuje cislo znamenko zjisti zda je cislo na dalsim indexu */
+    if (*s == '+' || *s == '-') {
+        s++;
+    }
+
+    /* pokud prazdne */
+    if (!*s) {
+        return 0;
+    }
+
+    while (*s) {
+        if (!isdigit(*s)) {
+            return 0;
+        }
+        s++;
+    }
+    return 1;
+}
+
+Value *parse_tokens(char **tokens, int *pos, int count) {
+    if (*pos >= count) return NULL;
+
+    char *one_tok = tokens[*pos];
+
+    /* -----TVORENI LISTU----- */
+    /* ( znamena zacatek noveho vnoreni */
+    if (strcmp(one_tok, "(") == 0) {
+        /* vynechani ( */
+        (*pos)++;
+
+        List *lst = alloc_list();
+
+        /* parsing do ) */
+        while (*pos < count && strcmp(tokens[*pos], ")") != 0) {
+            Value *elem = parse_tokens(tokens, pos, count);
+            if (!elem) {
+                return alloc_value(TYPE_ERROR, "Unexpected end of input");
+            }
+            list_append(lst, elem);
+        }
+
+        if (*pos >= count)
+            return alloc_value(TYPE_ERROR, "Missing closing parenthesis");
+        /* vynechani )*/
+        (*pos)++;
+
+        return alloc_value(TYPE_LIST, lst);
+    }
+
+    // ========== ATOM ==========
+    (*pos)++;
+
+    // number?
+    if (is_integer(one_tok)) {
+        int *n = allocate_integer(atoi(one_tok));
+        return alloc_value(TYPE_INTEGER, n);
+    }
+
+    // symbol
+    char *sym = strdup(one_tok);
+    return alloc_value(TYPE_SYMBOL, sym);
+}

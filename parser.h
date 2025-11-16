@@ -1,8 +1,11 @@
 #ifndef PARSER_H
 #define PARSER_H
 
-#include "node.h"
+#include "lisp.h"
+#include "list.h"
 
-Node *parse(char **tokens, int *pos, int count);
+Value *parse_tokens(char **tokens, int *pos, int count);
+
+
 
 #endif

@@ -8,4 +8,6 @@ add_executable(kiv_pc_lisp
         tokenizer.c
         parser.c
         filereader.c
+        list.c
+        lisp.c
 )

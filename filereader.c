@@ -18,7 +18,6 @@ char *file_reader(const char *filename) {
     int comment = 0;
 
     while ((c = fgetc(f)) != EOF) {
-        printf("\n%c", c);
         if (comment) {
             if (c == '\n') {
                 buffer[pos++] = '\n';
