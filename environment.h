@@ -15,9 +15,12 @@ extern List *global_env;
 void env_init();
 
 /* Nalezeni hodnoty promenne */
-Value* env_lookup(char *name);
+Value* env_seeker(char *name);
 
 /* Nastaveni / prepsani hodnoty promenne */
 void env_set(char *name, Value *val);
+
+
+void env_add_builtin(char *name, Value* (*fn)(List*));
 
 #endif

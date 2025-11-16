@@ -5,7 +5,9 @@
 
 Value *alloc_value(Value_type type, void *data) {
     Value *v = malloc(sizeof(Value));
-    if (!v) return NULL;
+    if (!v) {
+        return NULL;
+    }
 
     v->type = type;
     v->data = data;
@@ -14,7 +16,9 @@ Value *alloc_value(Value_type type, void *data) {
 
 int *allocate_integer(int n) {
     int *p = malloc(sizeof(int));
-    if (!p) return NULL;
+    if (!p) {
+        return NULL;
+    }
     *p = n;
     return p;
 }

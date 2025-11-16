@@ -9,6 +9,8 @@
 #include "lisp.h"
 #include "list.h"
 #include "evaluation.h"
+#include "environment.h"
+#include "functions.h"
 
 
 void print_value(Value *v);
@@ -62,10 +64,11 @@ void print_list(List *lst) {
 
 
 int main(void) {
-    char input[256];
+
+    /*char input[256];
     int count = 0;
     int i, pos;
-    strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2))) (set arr '(5 1 7 3 2 6 4 9 8)) Bush ;Algore \n Clinton");
+    strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2))) (set arr '(5 1 7 3 2 6 4 9 8)) Bush ;Algore \n Clinton"); */
 /*
     char **tokens = tokenize(input, &count);
 
@@ -116,6 +119,7 @@ int main(void) {
     }
     */
 
+/*
 
     char *buffer = file_reader("input.txt");
     if (!buffer) {
@@ -142,6 +146,62 @@ int main(void) {
     freeTokens(tokens, count);
     free(buffer);
     printf("(while swapped (set i 1) (set swapped nil) (while (< i len) (set num1 (nth (- i 1) arr)) (set num2 (nth i arr)) (if (> num1 num2) ((set (nth (- i 1) arr) num2) (set (nth i arr) num1) (set swapped T))) (inc i 1)))");
+
+*/
+    int pos, count;
+
+    /*
+    char *buffer;
+    stpcpy(buffer, "(+ 5 ( + 1 2 3))");
+    if (!buffer) {
+        fprintf(stderr, "Nelze otevřít input.txt\n");
+        return EXIT_FAILURE;
+    }
+    char **tokens = tokenize(buffer, &count);
+
+    printf("Tokenů: %d\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, tokens[i]);
+    }
+
+    printf("=== EXPR ===\n");
+    pos = 0;
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+
+        print_value(expr);  // debug – zatím klidně jen vypiš, že je to LIST / SYMBOL / INTEGER
+        printf("\n");
+    }
+
+    freeTokens(tokens, count);
+    free(buffer);
+*/
+
+
+    env_init();
+    env_add_builtin("+", builtin_sum);
+    env_add_builtin("set", builtin_set);
+
+    char input[256] = "(+ 1 2 3 )";
+    count = 0;
+
+    char **toks = tokenize(input, &count);
+    pos = 0;
+
+    printf("Tokenů: %d\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, toks[i]);
+    }
+
+    Value *expr = parse_tokens(toks, &pos, count);
+    Value *res = evaluate(expr);
+
+    // if (res->type == TYPE_INTEGER)
+    if (1)
+        printf("Result = %d\n", *(int*)res->data);
+    else
+        printf("Error!\n");
 
     return EXIT_SUCCESS;
 }

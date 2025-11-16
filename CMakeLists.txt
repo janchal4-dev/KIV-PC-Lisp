@@ -14,4 +14,6 @@ add_executable(kiv_pc_lisp
         evaluation.c
         environment.h
         environment.c
+        functions.c
+        functions.h
 )

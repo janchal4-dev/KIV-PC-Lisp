@@ -1,6 +1,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <stdio.h>
 
 #include "parser.h"
 #include "lisp.h"
@@ -30,6 +31,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     if (*pos >= count) return NULL;
 
     char *one_tok = tokens[*pos];
+    printf("PARSED atom '%s'\n", one_tok);
 
     /* -----TVORENI LISTU----- */
     /* ( znamena zacatek noveho vnoreni */

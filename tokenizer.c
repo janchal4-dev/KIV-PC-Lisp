@@ -11,7 +11,7 @@ int brackets_validation(const char *input) {
 
     level = 0;
 
-    for (int i = 0; input[i]; i++) {
+    for (i = 0; input[i]; i++) {
         c = input[i];
 
         /* komentar ==> zakomentovani celeho zbytku radku */
@@ -69,7 +69,8 @@ char **tokenize(const char *input, int *count) {
 
         /* zavorky */
         if (c == '(' || c == ')') {
-            tokens[tok_i] = malloc(sizeof(char));
+            /* tokens[tok_i] = malloc(2*sizeof(char)); */
+            tokens[tok_i] = malloc(2);
 
             /* kontrola pameti */
             if (!tokens[tok_i]) {
@@ -87,6 +88,10 @@ char **tokenize(const char *input, int *count) {
         while (input[i] != '\0' && !isspace(input[i]) && input[i] != '(' &&
                input[i] != ')' && input[i] != ';')
         {
+            /* kontrola velikosti */
+            if (buf_i >= 255) {
+                return NULL;
+            }
             buffer[buf_i++] = input[i++];
         }
 

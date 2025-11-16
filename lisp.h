@@ -2,18 +2,17 @@
 #define LISP_H
 
 typedef enum {
-    TYPE_INTEGER,
-    TYPE_SYMBOL,
-    TYPE_LIST,
-    TYPE_BINDING,
-    TYPE_FUNCTION,
-    TYPE_ERROR
+    TYPE_INTEGER,   /* 0 */
+    TYPE_SYMBOL,    /* 1 */
+    TYPE_LIST,      /* 2 */
+    TYPE_FUNCTION,  /* 3 */
+    TYPE_BINDING,   /* 4 */
+    TYPE_ERROR      /* 5 */
 } Value_type;
 
 
-
 typedef struct {
-    Value_type type;
+    int type;
     void *data;
 } Value;
 
@@ -31,5 +30,7 @@ typedef struct {
 /* funkce pro alokaci */
 Value *alloc_value(Value_type type, void *data);
 int *allocate_integer(int n);
+
+
 
 #endif
