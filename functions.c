@@ -16,6 +16,7 @@ Value* builtin_sum(List *args) {
     while (n) {
         Value *v = n->value;
 
+        /* overeni ze pracujeme s integerem*/
         if (v->type != TYPE_INTEGER)
             return alloc_value(TYPE_ERROR, "Non-integer in +");
 
@@ -25,6 +26,39 @@ Value* builtin_sum(List *args) {
 
     return alloc_value(TYPE_INTEGER, allocate_integer(sum));
 }
+
+Value* builtin_sub(List *args) {
+    if (args->len == 0)
+        return alloc_value(TYPE_ERROR, "- needs at least 1 argument");
+
+    Node *n = args->first_node;
+
+    /* overeni ze jde skutecne o int*/
+    if (n->value->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "Non-integer in -");
+
+    int result = *(int*)n->value->data;
+    n = n->next_node;
+
+    /* kdyz ma jen jeden argument ==> jeho negace */
+    if (!n) {
+        return alloc_value(TYPE_INTEGER, allocate_integer(-result));
+    }
+
+    /* odecitaci cyklus */
+    while (n) {
+        Value *v = n->value;
+
+        if (v->type != TYPE_INTEGER)
+            return alloc_value(TYPE_ERROR, "Non-integer in -");
+
+        result -= *(int*)v->data;
+        n = n->next_node;
+    }
+    return alloc_value(TYPE_INTEGER, allocate_integer(result));
+}
+
+
 
 
 Value* builtin_set(List *args) {

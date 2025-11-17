@@ -5,6 +5,8 @@
 
 #include "environment.h"
 #include "lisp.h"
+
+
 Value* evaluate(Value *value){
     /* printf("EVAL type=%d, data=%p\n", value->type, value->data); */
 

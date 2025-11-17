@@ -184,6 +184,7 @@ int main(void) {
     env_add_builtin("set", builtin_set);
 
     char input[256] = "(+ 5 ( + 1 2 3))";
+    // char input[256] = "(- 2)";
     // char input[256] = "(set x 10)";
     count = 0;
 
@@ -204,19 +205,32 @@ int main(void) {
         printf("Error!\n");
 
 
-    char input1[] = "(set x 10)";
-    int cnt1, p1 = 0;
-    char **t1 = tokenize(input1, &cnt1);
-    Value *expr1 = parse_tokens(t1, &p1, cnt1);
-    evaluate(expr1);
+    /*
+    char input2[] =
+    "(set x 10)"
+    "(+ x 5)"
+    "(+ x 7)"; */
 
-    char input2[] = "(+ x 5)";
-    int cnt2, p2 = 0;
-    char **t2 = tokenize(input2, &cnt2);
-    Value *expr2 = parse_tokens(t2, &p2, cnt2);
-    Value *result = evaluate(expr2);
+    char input2[] =
+        "(set x 10)"
+        "(set x (- x 5))"
+        "(set x (- x 7))";
 
-    print_value(result);   // mělo by dát 15
+
+
+    count = 0;
+    char **tokens = tokenize(input2, &count);
+
+    pos = 0;
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+
+        Value *res = evaluate(expr);
+        print_value(res);
+        printf("\n");
+    }
+
 
     return EXIT_SUCCESS;
 }
