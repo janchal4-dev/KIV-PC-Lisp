@@ -189,12 +189,12 @@ int main(void) {
 
     char **toks = tokenize(input, &count);
     pos = 0;
-
+    /*
     printf("Tokenů: %d\n", count);
     for (int i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, toks[i]);
     }
-
+*/
     Value *expr = parse_tokens(toks, &pos, count);
     Value *res = evaluate(expr);
 

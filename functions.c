@@ -8,7 +8,7 @@
 #include "environment.h"
 
 Value* builtin_sum(List *args) {
-    printf("PLUS got len=%d\n", args->len);
+    /*printf("PLUS got len=%d\n", args->len); */
 
     int sum = 0;
     Node *n = args->first_node;

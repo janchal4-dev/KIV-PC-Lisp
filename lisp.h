@@ -31,8 +31,10 @@ typedef struct {
 Value *alloc_value(Value_type type, void *data);
 int *allocate_integer(int n);
 
-
+/* typ pro vsechny funkce*/
 typedef Value* (*BuiltinFn)(List*);
 
 
 #endif
+
+

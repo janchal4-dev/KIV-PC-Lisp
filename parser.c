@@ -31,7 +31,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     if (*pos >= count) return NULL;
 
     char *one_tok = tokens[*pos];
-    printf("PARSED atom '%s'\n", one_tok);
+    /*printf("PARSED atom '%s'\n", one_tok); */
 
     /* -----TVORENI LISTU----- */
     /* ( znamena zacatek noveho vnoreni */
