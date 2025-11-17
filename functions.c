@@ -6,7 +6,9 @@
 #include "lisp.h"
 #include "list.h"
 #include "environment.h"
-
+ /*
+  scitani +
+  */
 Value* builtin_sum(List *args) {
     /*printf("PLUS got len=%d\n", args->len); */
 
@@ -27,9 +29,12 @@ Value* builtin_sum(List *args) {
     return alloc_value(TYPE_INTEGER, allocate_integer(sum));
 }
 
+/*
+  odecitani -
+  */
 Value* builtin_sub(List *args) {
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "- needs at least 1 argument");
+        return alloc_value(TYPE_ERROR, "Sub needs at least 1 argument");
 
     Node *n = args->first_node;
 
@@ -58,9 +63,32 @@ Value* builtin_sub(List *args) {
     return alloc_value(TYPE_INTEGER, allocate_integer(result));
 }
 
+/*
+  nasobeni *
+  */
+Value* builtin_mul(List *args) {
+    /*printf("PLUS got len=%d\n", args->len); */
 
+    int sum = 1;
+    Node *n = args->first_node;
 
+    while (n) {
+        Value *v = n->value;
 
+        /* overeni ze pracujeme s integerem*/
+        if (v->type != TYPE_INTEGER)
+            return alloc_value(TYPE_ERROR, "Non-integer in +");
+
+        sum *= *(int*)v->data;
+        n = n->next_node;
+    }
+
+    return alloc_value(TYPE_INTEGER, allocate_integer(sum));
+}
+
+/*
+  ulozeni do promenne
+  */
 Value* builtin_set(List *args) {
     if (args->len != 2)
         return alloc_value(TYPE_ERROR, "SET needs 2 arguments");

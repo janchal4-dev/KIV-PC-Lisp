@@ -170,7 +170,7 @@ int main(void) {
         Value *expr = parse_tokens(tokens, &pos, count);
         if (!expr) break;
 
-        print_value(expr);  // debug – zatím klidně jen vypiš, že je to LIST / SYMBOL / INTEGER
+        print_value(expr);
         printf("\n");
     }
 
@@ -183,9 +183,10 @@ int main(void) {
     env_add_builtin("+", builtin_sum);
     env_add_builtin("set", builtin_set);
 
-    char input[256] = "(+ 5 ( + 1 2 3))";
+    //char input[256] = "(+ 5 ( + 1 2 3))";
     // char input[256] = "(- 2)";
     // char input[256] = "(set x 10)";
+    char input[256] = "(* -5 (+ 2 5))";
     count = 0;
 
     char **toks = tokenize(input, &count);
@@ -210,12 +211,16 @@ int main(void) {
     "(set x 10)"
     "(+ x 5)"
     "(+ x 7)"; */
-
+    /*
     char input2[] =
         "(set x 10)"
         "(set x (- x 5))"
         "(set x (- x 7))";
-
+    */
+    char input2[] =
+        "(set x 10)"
+        "(set x (- x 5))"
+        "(set x (* x -7))";
 
 
     count = 0;

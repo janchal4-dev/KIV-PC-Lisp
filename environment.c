@@ -43,6 +43,7 @@ void env_init() {
     global_env = alloc_list();
     env_add_builtin("+", builtin_sum);
     env_add_builtin("-", builtin_sub);
+    env_add_builtin("*", builtin_mul);
     env_add_builtin("set", builtin_set);
 
 
