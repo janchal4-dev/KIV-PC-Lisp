@@ -186,7 +186,8 @@ int main(void) {
     //char input[256] = "(+ 5 ( + 1 2 3))";
     // char input[256] = "(- 2)";
     // char input[256] = "(set x 10)";
-    char input[256] = "(* -5 (+ 2 5))";
+    // char input[256] = "(* -5 (+ 2 5))";
+    char input[256] = "(/ 10 )";
     count = 0;
 
     char **toks = tokenize(input, &count);
@@ -217,10 +218,15 @@ int main(void) {
         "(set x (- x 5))"
         "(set x (- x 7))";
     */
+    /*
     char input2[] =
         "(set x 10)"
         "(set x (- x 5))"
-        "(set x (* x -7))";
+        "(set x (* x -7))"; */
+    char input2[] =
+        "(set x 10)"
+        "(inc x 1)"
+        "(dec x 1)";
 
 
     count = 0;

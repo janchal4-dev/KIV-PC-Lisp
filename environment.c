@@ -44,7 +44,12 @@ void env_init() {
     env_add_builtin("+", builtin_sum);
     env_add_builtin("-", builtin_sub);
     env_add_builtin("*", builtin_mul);
+    env_add_builtin("/", builtin_dev);
+    env_add_builtin("inc", builtin_inc);
+    env_add_builtin("dec", builtin_dec);
+
     env_add_builtin("set", builtin_set);
+
 
 
 

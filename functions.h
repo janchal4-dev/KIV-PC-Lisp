@@ -8,7 +8,12 @@ Value* builtin_sum(List *args);
 Value* builtin_sub(List *args);
 /* nasobeni * */
 Value* builtin_mul(List *args);
-
+/* deleni */
+Value* builtin_dev(List *args);
+/* inkrementace */
+Value* builtin_inc(List *args);
+/* dekrementace */
+Value* builtin_dec(List *args);
 
 /* prirazeni do pormenne */
 Value* builtin_set(List *args);
