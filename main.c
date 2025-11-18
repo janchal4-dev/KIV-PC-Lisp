@@ -177,7 +177,7 @@ int main(void) {
     freeTokens(tokens, count);
     free(buffer);
 */
-
+    printf("Ahoj vole");
 
     env_init();
     env_add_builtin("+", builtin_sum);
@@ -187,7 +187,8 @@ int main(void) {
     // char input[256] = "(- 2)";
     // char input[256] = "(set x 10)";
     // char input[256] = "(* -5 (+ 2 5))";
-    char input[256] = "(/ 10 )";
+    //char input[256] = "(/ 10 )";
+    char input[256] = "(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf";
     count = 0;
 
     char **toks = tokenize(input, &count);
@@ -225,8 +226,8 @@ int main(void) {
         "(set x (* x -7))"; */
     char input2[] =
         "(set x 10)"
-        "(inc x 1)"
-        "(dec x 1)";
+        "(inc x 90)"
+        "(dec x 100)";
 
 
     count = 0;

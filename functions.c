@@ -124,79 +124,85 @@ Value* builtin_dev(List *args) {
 /*
  Inkrementace
  */
-// Value* builtin_inc(List *args) {
-//     /*printf("incrementation's running \n");*/
-//     if (args->len == 0)
-//         return alloc_value(TYPE_ERROR, "Inc needs at least 1 argument");
-//
-//     Node *n = args->first_node;
-//     Value *name = n->value;
-//
-//     /* overeni ze jde skutecne o int */
-//     if (n->value->type != TYPE_INTEGER)
-//         return alloc_value(TYPE_ERROR, "Inc: first argument must be integer");
-//
-//     Value *val = env_seeker(name->data);
-//     if (val->type != TYPE_INTEGER)
-//         return alloc_value(TYPE_ERROR, "inc: variable is not integer");
-//
-//     int x = *(int*)val->data;
-//
-//     /* kdyz ma cislo delku >1 at vezme i tu*/
-//     n = n->next_node;
-//
-//     /* kdyz cislo nezadano !!!!!!!!!!!!!! jeste zjisitit jestli nemá return na erroru*/
-//     int inc_value = 1;
-//
-//     n = n->next_node;
-//     if (n) {
-//         if (n->value->type != TYPE_INTEGER)
-//             return alloc_value(TYPE_ERROR, "inc: second argument must be integer");
-//         inc_value = *(int*)n->value->data;
-//     }
-//
-//     int new_value = x + inc_value;
-//
-//     // uložit zpět do proměnné
-//     env_set(name->data, alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
-//
-//     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
-// }
-
 Value* builtin_inc(List *args) {
+    if (args->len == 0)
+        return alloc_value(TYPE_ERROR, "Inc: missing variable name");
 
+    Node *n = args->first_node;
+    Value *name = n->value;
+
+    /* prvni argument musi byt symbol */
+    if (name->type != TYPE_SYMBOL)
+        return alloc_value(TYPE_ERROR, "Inc: first argument must be symbol");
+
+    /* najdeme v environmentu */
+    Value *val = env_seeker(name->data);
+    /* overeni ze jde skutecne o int*/
+    if (val->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "Inc: variable is not integer");
+
+    int current = *(int*)val->data;
+
+    /* bez zadani prictu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
+    int inc_value = 1;
+
+    /* pricteni cisla */
+    n = n->next_node;
+    if (n) {
+        if (n->value->type != TYPE_INTEGER)
+            return alloc_value(TYPE_ERROR, "Inc: second argument must be integer");
+
+        inc_value = *(int*)n->value->data;
+    }
+
+    int new_value = current + inc_value;
+
+    /* uloz zpet do env */
+    env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
+
+    return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
+
+
 
 
 /*
  Dekrementace
  */
-
 Value* builtin_dec(List *args) {
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Dec needs at least 1 argument");
+        return alloc_value(TYPE_ERROR, "Dec: missing variable name");
 
     Node *n = args->first_node;
+    Value *name = n->value;
 
-    /* overeni ze jde skutecne o int */
-    if (n->value->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Dec: first argument must be integer");
+    /* prvni argument musi byt symbol */
+    if (name->type != TYPE_SYMBOL)
+        return alloc_value(TYPE_ERROR, "Dec: first argument must be symbol");
 
-    int base = *(int*)n->value->data;
+    Value *val = env_seeker(name->data);
+    /* overeni ze jde skutecne o int*/
+    if (val->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "Dec: variable is not integer");
 
-    /* kdyz ma cislo delku >1 at vezme i tu*/
-    n = n->next_node;
+    int current = *(int*)val->data;
 
-    /* kdyz cislo nezadano !!!!!!!!!!!!!! jeste zjisitit jestli nemá return na erroru*/
+    /* bez zadani odectuu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
     int dec_value = 1;
 
-    if (n != NULL) {
+    n = n->next_node;
+    if (n) {
         if (n->value->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Dec: second argument must be integer");
+            return alloc_value(TYPE_ERROR, "dec: second argument must be integer");
+
         dec_value = *(int*)n->value->data;
     }
 
-    return alloc_value(TYPE_INTEGER, allocate_integer(base - dec_value));
+    int new_value = current - dec_value;
+
+    env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
+
+    return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
 
 

@@ -53,12 +53,11 @@ Value* evaluate(Value *value){
         List *args = alloc_list();
         Node *arg = first->next_node;
 
-        /* osetreni set */
-        if (strcmp(op_name, "set") == 0) {
-
+        /* osetreni set inc dec */
+        if (strcmp(op_name, "set") == 0 || strcmp(op_name, "inc") == 0 || strcmp(op_name, "dec") == 0){
             /* kontrola minimálne dvou argumentu */
             if (!arg) {
-                return alloc_value(TYPE_ERROR, "SET: missing name");
+                return alloc_value(TYPE_ERROR, "Missing Var name");
             }
 
             /* preskoceni prvniho parametru (aby se nevyhodnocoval nazev promenne) */
