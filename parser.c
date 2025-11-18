@@ -19,7 +19,7 @@ static int is_integer(const char *s) {
     }
 
     while (*s) {
-        if (!isdigit(*s)) {
+        if (!isdigit((unsigned char)*s)) {
             return 0;
         }
         s++;
@@ -28,9 +28,17 @@ static int is_integer(const char *s) {
 }
 
 Value *parse_tokens(char **tokens, int *pos, int count) {
-    if (*pos >= count) return NULL;
+    char *one_tok, *sym;
+    List *lst;
+    int *n;
+    Value *elem;
 
-    char *one_tok = tokens[*pos];
+
+    if (*pos >= count) {
+        return NULL;
+    }
+
+    one_tok = tokens[*pos];
     /*printf("PARSED atom '%s'\n", one_tok); */
 
     /* -----TVORENI LISTU----- */
@@ -39,11 +47,11 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         /* vynechani ( */
         (*pos)++;
 
-        List *lst = alloc_list();
+        lst = alloc_list();
 
         /* parsing do ) */
         while (*pos < count && strcmp(tokens[*pos], ")") != 0) {
-            Value *elem = parse_tokens(tokens, pos, count);
+            elem = parse_tokens(tokens, pos, count);
             if (!elem) {
                 return alloc_value(TYPE_ERROR, "Unexpected end of input");
             }
@@ -63,12 +71,12 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
 
     /* test cisla */
     if (is_integer(one_tok)) {
-        int *n = allocate_integer(atoi(one_tok));
+        n = allocate_integer(atoi(one_tok));
         return alloc_value(TYPE_INTEGER, n);
     }
 
     /* jinak symbol */
     /*char *sym = strdup(one_tok); */
-    char *sym = my_strdup(one_tok);
+    sym = my_strdup(one_tok);
     return alloc_value(TYPE_SYMBOL, sym);
 }

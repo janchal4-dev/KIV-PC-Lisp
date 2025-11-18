@@ -36,6 +36,12 @@ int *allocate_integer(int n);
 /* typ pro vsechny funkce*/
 typedef Value* (*BuiltinFn)(List*);
 
+/* strukltura na zabaleni pointeru na fci - kvuli ANSI*/
+typedef struct {
+    BuiltinFn func;
+} Function_wrapper;
+
+/* kopirovac stringu do nove alokovane pameti*/
 static char *my_strdup(const char *s) {
     size_t len = strlen(s) + 1;
     char *out = malloc(len);
@@ -43,6 +49,7 @@ static char *my_strdup(const char *s) {
     memcpy(out, s, len);
     return out;
 }
+
 
 
 

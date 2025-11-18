@@ -10,10 +10,12 @@
   scitani +
   */
 Value* builtin_sum(List *args) {
+    int sum;
+    Node *n;
     /*printf("PLUS got len=%d\n", args->len); */
 
-    int sum = 0;
-    Node *n = args->first_node;
+    sum = 0;
+    n = args->first_node;
 
     while (n) {
         Value *v = n->value;
@@ -33,16 +35,18 @@ Value* builtin_sum(List *args) {
   odecitani -
   */
 Value* builtin_sub(List *args) {
+    Node *n;
+    int result;
+    n = args->first_node;
+
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Sub needs at least 1 argument");
-
-    Node *n = args->first_node;
 
     /* overeni ze jde skutecne o int*/
     if (n->value->type != TYPE_INTEGER)
         return alloc_value(TYPE_ERROR, "Non-integer in -");
 
-    int result = *(int*)n->value->data;
+    result = *(int*)n->value->data;
     n = n->next_node;
 
     /* kdyz ma jen jeden argument ==> jeho negace */
@@ -67,10 +71,12 @@ Value* builtin_sub(List *args) {
   nasobeni *
   */
 Value* builtin_mul(List *args) {
+    int sum;
+    Node *n;
     /*printf("PLUS got len=%d\n", args->len); */
 
-    int sum = 1;
-    Node *n = args->first_node;
+    sum = 1;
+    n = args->first_node;
 
     while (n) {
         Value *v = n->value;
@@ -91,16 +97,19 @@ Value* builtin_mul(List *args) {
   deleni /
   */
 Value* builtin_dev(List *args) {
+    /* printf("Dev got len=%d\n", args->len); */
+    Node *n;
+    int result;
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Dev needs at least 1 argument");
 
-    Node *n = args->first_node;
+    n = args->first_node;
 
     /* overeni ze jde skutecne o int*/
     if (n->value->type != TYPE_INTEGER)
         return alloc_value(TYPE_ERROR, "Non-integer in -");
 
-    int result = *(int*)n->value->data;
+    result = *(int*)n->value->data;
     n = n->next_node;
 
     /* kdyz ma jen jeden argument ==> deli nulu argumentem ==> vysledek 0 */
@@ -125,26 +134,30 @@ Value* builtin_dev(List *args) {
  Inkrementace
  */
 Value* builtin_inc(List *args) {
+    Node *n;
+    Value *name, *val;
+    int current, inc_value, new_value;
+
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Inc: missing variable name");
 
-    Node *n = args->first_node;
-    Value *name = n->value;
+    n = args->first_node;
+    name = n->value;
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
         return alloc_value(TYPE_ERROR, "Inc: first argument must be symbol");
 
-    /* najdeme v environmentu */
-    Value *val = env_seeker(name->data);
+    /* nalezeni v environmentu */
+    val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
         return alloc_value(TYPE_ERROR, "Inc: variable is not integer");
 
-    int current = *(int*)val->data;
+    current = *(int*)val->data;
 
     /* bez zadani prictu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
-    int inc_value = 1;
+    inc_value = 1;
 
     /* pricteni cisla */
     n = n->next_node;
@@ -155,7 +168,7 @@ Value* builtin_inc(List *args) {
         inc_value = *(int*)n->value->data;
     }
 
-    int new_value = current + inc_value;
+    new_value = current + inc_value;
 
     /* uloz zpet do env */
     env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
@@ -170,25 +183,29 @@ Value* builtin_inc(List *args) {
  Dekrementace
  */
 Value* builtin_dec(List *args) {
+    Node *n;
+    Value *name, *val;
+    int current, dec_value, new_value;
+
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Dec: missing variable name");
 
-    Node *n = args->first_node;
-    Value *name = n->value;
+    n = args->first_node;
+    name = n->value;
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
         return alloc_value(TYPE_ERROR, "Dec: first argument must be symbol");
 
-    Value *val = env_seeker(name->data);
+    val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
         return alloc_value(TYPE_ERROR, "Dec: variable is not integer");
 
-    int current = *(int*)val->data;
+    current = *(int*)val->data;
 
     /* bez zadani odectuu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
-    int dec_value = 1;
+    dec_value = 1;
 
     n = n->next_node;
     if (n) {
@@ -198,7 +215,7 @@ Value* builtin_dec(List *args) {
         dec_value = *(int*)n->value->data;
     }
 
-    int new_value = current - dec_value;
+    new_value = current - dec_value;
 
     env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
 
@@ -211,11 +228,13 @@ Value* builtin_dec(List *args) {
   ulozeni do promenne
   */
 Value* builtin_set(List *args) {
+    Value *name, *val;
+
     if (args->len != 2)
         return alloc_value(TYPE_ERROR, "SET needs 2 arguments");
 
-    Value *name = args->first_node->value;
-    Value *val  = args->first_node->next_node->value;
+    name = args->first_node->value;
+    val  = args->first_node->next_node->value;
 
     if (name->type != TYPE_SYMBOL)
         return alloc_value(TYPE_ERROR, "SET: first arg must be symbol");

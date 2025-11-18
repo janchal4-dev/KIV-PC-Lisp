@@ -17,6 +17,8 @@ void print_value(Value *v);
 void print_list(List *lst);
 
 void print_value(Value *v) {
+    Node *n;
+    int first;
     if (!v) { printf("NULL"); return; }
 
     switch (v->type) {
@@ -29,8 +31,8 @@ void print_value(Value *v) {
         case TYPE_LIST: {
             List *lst = (List*)v->data;
             printf("(");
-            Node *n = lst->first_node;
-            int first = 1;
+            n = lst->first_node;
+            first = 1;
             while (n) {
                 if (!first) printf(" ");
                 print_value(n->value);
@@ -47,8 +49,9 @@ void print_value(Value *v) {
 
 
 void print_list(List *lst) {
+    Node *curr;
     printf("(");
-    Node *curr = lst->first_node;
+    curr = lst->first_node;
 
     while (curr) {
         print_value(curr->value);
@@ -149,6 +152,10 @@ int main(void) {
 
 */
     int pos, count;
+    char input[256];
+    char **toks;
+    Value *expr;
+    Value *res;
 
     /*
     char *buffer;
@@ -177,30 +184,29 @@ int main(void) {
     freeTokens(tokens, count);
     free(buffer);
 */
-    printf("Ahoj vole");
 
     env_init();
     env_add_builtin("+", builtin_sum);
     env_add_builtin("set", builtin_set);
     /*
-    //char input[256] = "(+ 5 ( + 1 2 3))";
-    // char input[256] = "(- 2)";
-    // char input[256] = "(set x 10)";
-    // char input[256] = "(* -5 (+ 2 5))";
-    //char input[256] = "(/ 10 )"; */
-    char input[256] = "(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf";
+    //strcpy(input,"(+ 5 ( - 1 2 3))");
+    //strcpy(input,"(- 2)");
+    //strcpy(input,"(set x 10)");
+    //strcpy(input,"(* -5 (+ 2 5))"); */
+    strcpy(input,"(/ 899842400 157445 )");
+    /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 
-    char **toks = tokenize(input, &count);
+    toks = tokenize(input, &count);
     pos = 0;
     /*
-    printf("Tokenů: %d\n", count);
+    printf("Tokenů: %d\n", count);expr
     for (int i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, toks[i]);
     }
 */
-    Value *expr = parse_tokens(toks, &pos, count);
-    Value *res = evaluate(expr);
+    expr = parse_tokens(toks, &pos, count);
+    res = evaluate(expr);
 
     if (res->type == TYPE_INTEGER)
         printf("Result = %d\n", *(int*)res->data);

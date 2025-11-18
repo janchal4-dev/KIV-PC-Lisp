@@ -7,15 +7,21 @@
 
 
 char *file_reader(const char *filename) {
-    FILE *f = fopen(filename, "r");
-    if (!f) return NULL;
+    int pos,c ,comment;
+    FILE *f;
+    char *buffer;
+    f = fopen(filename, "r");
+    if (!f) {
+        return NULL;
+    }
 
-    char *buffer = malloc(65536);
-    if (!buffer) return NULL;
+    buffer = malloc(65536);
+    if (!buffer) {
+        return NULL;
+    }
 
-    int pos = 0;
-    int c;
-    int comment = 0;
+    pos = 0;
+    comment = 0;
 
     while ((c = fgetc(f)) != EOF) {
         if (comment) {

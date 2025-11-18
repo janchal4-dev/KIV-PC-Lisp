@@ -6,35 +6,16 @@
 #include "functions.h"
 
 
-/* vytvoreni Value typu FUNCTION*/
-/*void env_add_builtin(char *name, Value* (*fn)(List*)) {
-    Value *v = alloc_value(TYPE_FUNCTION, fn);
-    env_set(name, v);
-}*/
-/*
-typedef struct {
-    Value* (*func)(List*);
-} Function;
-
-
-void env_add_builtin(char *name, Value* (*fn)(List*)) {
-    Function *F = malloc(sizeof(Function));
-    F->func = fn;
-
-    Value *v = alloc_value(TYPE_FUNCTION, F);
-    env_set(name, v);
-}
-
-/*
 void env_add_builtin(char *name, BuiltinFn fn) {
-    Value *v = alloc_value(TYPE_FUNCTION, (void*)fn);
+    Value *v;
+    Function_wrapper *wrap;
+    wrap = malloc(sizeof(Function_wrapper));
+    wrap->func = fn;
+
+    v = alloc_value(TYPE_FUNCTION, wrap);
     env_set(name, v);
 }
-*/
-void env_add_builtin(char *name, BuiltinFn fn) {
-    Value *v = alloc_value(TYPE_FUNCTION, (void*)fn);
-    env_set(name, v);
-}
+
 
 List *global_env = NULL;
 
@@ -78,14 +59,18 @@ Value* env_seeker(char *name) {
 
 /* nastavi promennou */
 void env_set(char *name, Value *new_value) {
-    Node *node = global_env->first_node;
+    Node *node;
+    Value *value;
+    Binding *b;
+
+    node = global_env->first_node;
 
     /* prochazeni seznamu kdyby nahodou uz existovala */
     while (node) {
-        Value *value = node->value;
+        value = node->value;
 
         if (value->type == TYPE_BINDING) {
-            Binding *b = (Binding*)value->data;
+            b = (Binding*)value->data;
             /* kdyz promenna existuje -> prepise */
             if (strcmp(b->name, name) == 0) {
                 b->value = new_value;
@@ -96,7 +81,7 @@ void env_set(char *name, Value *new_value) {
     }
 
     /* vytvoreni nove promenne */
-    Binding *b = malloc(sizeof(Binding));
+    b = malloc(sizeof(Binding));
     /*b->name = strdup(name); */
     b->name = my_strdup(name);
     b->value = new_value;

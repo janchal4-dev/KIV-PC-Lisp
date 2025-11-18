@@ -21,6 +21,6 @@ Value* env_seeker(char *name);
 void env_set(char *name, Value *val);
 
 
-void env_add_builtin(char *name, Value* (*fn)(List*));
+void env_add_builtin(char *name, BuiltinFn fn);
 
 #endif
