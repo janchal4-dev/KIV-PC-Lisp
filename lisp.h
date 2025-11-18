@@ -1,6 +1,8 @@
 #ifndef LISP_H
 #define LISP_H
 
+#include <string.h>
+
 typedef enum {
     TYPE_INTEGER,   /* 0 */
     TYPE_SYMBOL,    /* 1 */
@@ -33,6 +35,15 @@ int *allocate_integer(int n);
 
 /* typ pro vsechny funkce*/
 typedef Value* (*BuiltinFn)(List*);
+
+static char *my_strdup(const char *s) {
+    size_t len = strlen(s) + 1;
+    char *out = malloc(len);
+    if (!out) return NULL;
+    memcpy(out, s, len);
+    return out;
+}
+
 
 
 #endif

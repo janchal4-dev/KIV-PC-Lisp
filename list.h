@@ -5,7 +5,7 @@
 
 List *alloc_list();
 void list_append(List *lst, Value *v);
-Value *list_nth(List *lst, int index);  // pro (nth n lst)
+Value *list_nth(List *lst, int index);
 List *list_copy(List *lst);
 int list_find(List *lst, Value *v);
 

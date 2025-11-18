@@ -58,16 +58,17 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         return alloc_value(TYPE_LIST, lst);
     }
 
-    // ========== ATOM ==========
+    /* atom */
     (*pos)++;
 
-    // number?
+    /* test cisla */
     if (is_integer(one_tok)) {
         int *n = allocate_integer(atoi(one_tok));
         return alloc_value(TYPE_INTEGER, n);
     }
 
-    // symbol
-    char *sym = strdup(one_tok);
+    /* jinak symbol */
+    /*char *sym = strdup(one_tok); */
+    char *sym = my_strdup(one_tok);
     return alloc_value(TYPE_SYMBOL, sym);
 }

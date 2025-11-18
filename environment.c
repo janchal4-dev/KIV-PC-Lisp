@@ -97,7 +97,8 @@ void env_set(char *name, Value *new_value) {
 
     /* vytvoreni nove promenne */
     Binding *b = malloc(sizeof(Binding));
-    b->name = strdup(name);
+    /*b->name = strdup(name); */
+    b->name = my_strdup(name);
     b->value = new_value;
 
     list_append(global_env, alloc_value(TYPE_BINDING, b));

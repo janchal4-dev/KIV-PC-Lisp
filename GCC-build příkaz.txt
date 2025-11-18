@@ -1,0 +1,1 @@
+gcc -std=c89 -pedantic -Wall -Wextra -o lisp main.c environment.c evaluation.c filereader.c functions.c lisp.c list.c parser.c tokenizer.c

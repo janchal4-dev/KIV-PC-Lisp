@@ -182,12 +182,12 @@ int main(void) {
     env_init();
     env_add_builtin("+", builtin_sum);
     env_add_builtin("set", builtin_set);
-
+    /*
     //char input[256] = "(+ 5 ( + 1 2 3))";
     // char input[256] = "(- 2)";
     // char input[256] = "(set x 10)";
     // char input[256] = "(* -5 (+ 2 5))";
-    //char input[256] = "(/ 10 )";
+    //char input[256] = "(/ 10 )"; */
     char input[256] = "(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf";
     count = 0;
 
