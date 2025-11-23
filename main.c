@@ -250,5 +250,22 @@ int main(void) {
     }
 
 
+    strcpy(input,"(= 7 7 7 7 7 7 7 7)");
+    /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
+    count = 0;
+
+    toks = tokenize(input, &count);
+    pos = 0;
+    /*
+    printf("Tokenů: %d\n", count);expr
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, toks[i]);
+    }
+*/
+    expr = parse_tokens(toks, &pos, count);
+    res = evaluate(expr);
+
+    printf("Result = %s\n",res->data);
+
     return EXIT_SUCCESS;
 }

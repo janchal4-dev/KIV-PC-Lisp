@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <stdio.h>
 
+#include "evaluation.h"
 #include "environment.h"
 #include "lisp.h"
 

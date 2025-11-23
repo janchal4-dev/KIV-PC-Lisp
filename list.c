@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include "list.h"
+#include "lisp.h"
 
 List *alloc_list() {
     List *new_list = malloc(sizeof(List));

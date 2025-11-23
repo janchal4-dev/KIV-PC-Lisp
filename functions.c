@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <ctype.h>
 
+#include "functions.h"
 #include "lisp.h"
 #include "list.h"
 #include "environment.h"
@@ -241,4 +242,40 @@ Value* builtin_set(List *args) {
 
     env_set((char*)name->data, val);
     return val;
+}
+
+/*
+ porovnani na shodu
+ */
+
+Value* builtin_eq(List *args) {
+    if (args->len == 0)
+        return alloc_value(TYPE_ERROR, "=: needs at least 1 argument");
+
+    Node *n = args->first_node;
+
+    /* první hodnota musí být integer */
+    if (n->value->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "=: non-integer");
+
+    int first = *(int*)n->value->data;
+    n = n->next_node;
+
+    /* jeden argument? → TRUE */
+    if (!n)
+        return alloc_value(TYPE_SYMBOL, my_strdup("T"));
+
+    while (n) {
+        Value *v = n->value;
+
+        if (v->type != TYPE_INTEGER)
+            return alloc_value(TYPE_ERROR, "=: non-integer");
+
+        if (*(int*)v->data != first)
+            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+        n = n->next_node;
+    }
+
+    return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }

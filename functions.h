@@ -14,8 +14,10 @@ Value* builtin_dev(List *args);
 Value* builtin_inc(List *args);
 /* dekrementace */
 Value* builtin_dec(List *args);
-
 /* prirazeni do pormenne */
 Value* builtin_set(List *args);
+/* porovnani na shodu */
+Value* builtin_eq(List *args);
+
 
 #endif
