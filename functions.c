@@ -529,7 +529,6 @@ Value *builtin_quote_copy(Value *v) {
     /* symbol -> uppercase */
     if (v->type == TYPE_SYMBOL) {
         char *up = to_uppercase((char*)v->data);
-        printf("%s ",up);
         return alloc_value(TYPE_SYMBOL, up);
     }
 
@@ -537,7 +536,6 @@ Value *builtin_quote_copy(Value *v) {
     /* integer -> ponechat */
     if (v->type == TYPE_INTEGER) {
         int *n = allocate_integer(*(int*)v->data);
-        printf("%d ",*n);
         return alloc_value(TYPE_INTEGER, n);
     }
 

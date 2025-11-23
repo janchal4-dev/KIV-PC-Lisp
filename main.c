@@ -230,10 +230,15 @@ int main(void) {
         "(set x 10)"
         "(set x (- x 5))"
         "(set x (* x -7))"; */
-    char input2[] =
+    /*char input2[] =
         "(set x 10)"
         "(set y 90)"
-        "(min x y 999 )";
+        "(min x y 999 )";  */
+    char input2[] =
+        "(set x 100)"
+        "(set y x)"
+        "(set x 15)"
+        "(max y x)";
 
 
     count = 0;
@@ -258,8 +263,8 @@ int main(void) {
     strcpy(input,"(max (min 7 5) 4)");
     strcpy(input,"(max 25 71)");
     strcpy(input,"(quote (A B 257 587))");
-    strcpy(input,"(' (A B 257 587))");
-    /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
+    strcpy(input,"(' (A B (257 587)))");
+    /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf");*/
     count = 0;
 
     toks = tokenize(input, &count);
@@ -272,9 +277,6 @@ int main(void) {
 */
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);
-
-    printf("Result = %d\n",*(int*)res->data);
-    printf("Result = %s\n",res->data);
 
     print_value(res);
 
