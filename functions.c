@@ -510,3 +510,50 @@ Value* builtin_max_val(List *args) {
 Value* builtin_min_val(List *args) {
     return min_max_base(args, 0);
 }
+
+/* pomocná funkce na uppercase symbolu */
+static char *to_uppercase(const char *s) {
+    int len = strlen(s);
+    char *out = malloc(len + 1);
+    int i;
+
+    for (i = 0; i < len; i++)
+        out[i] = toupper((unsigned char)s[i]);
+
+    out[len] = '\0';
+    return out;
+}
+
+/* hlavní rekurzivní copy funkce */
+Value *builtin_quote_copy(Value *v) {
+    /* symbol -> uppercase */
+    if (v->type == TYPE_SYMBOL) {
+        char *up = to_uppercase((char*)v->data);
+        printf("%s ",up);
+        return alloc_value(TYPE_SYMBOL, up);
+    }
+
+
+    /* integer -> ponechat */
+    if (v->type == TYPE_INTEGER) {
+        int *n = allocate_integer(*(int*)v->data);
+        printf("%d ",*n);
+        return alloc_value(TYPE_INTEGER, n);
+    }
+
+    /* list -> zkopíruj každý prvek */
+    if (v->type == TYPE_LIST) {
+        List *old = (List*)v->data;
+        List *newlst = alloc_list();
+
+        Node *n = old->first_node;
+        while (n) {
+            list_append(newlst, builtin_quote_copy(n->value));
+            n = n->next_node;
+        }
+
+        return alloc_value(TYPE_LIST, newlst);
+    }
+
+    return alloc_value(TYPE_ERROR, "quote: unsupported type");
+}

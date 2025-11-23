@@ -6,6 +6,7 @@
 #include "evaluation.h"
 #include "environment.h"
 #include "lisp.h"
+#include "functions.h"
 
 
 Value* evaluate(Value *value){
@@ -50,15 +51,24 @@ Value* evaluate(Value *value){
         /* jmeno operatoru (+, set, if, while atd.) */
         op_name = (char*)first->value->data;
 
+        /* SestavenI seznamu argumentu */
+        args = alloc_list();
+        arg = first->next_node;
+
+        /* osetrerni quote - nesmi se chovat jako bezna funkce */
+        if ((strcmp(op_name, "quote") == 0) || (strcmp(op_name, "'") == 0)) {
+            if (!arg)
+                return alloc_value(TYPE_ERROR, "quote: missing argument");
+            /* musi vratit kopii argumentu bez overeni evaluate */
+            return builtin_quote_copy(arg->value);
+        }
+
+
         /* vyhledani fce v env */
         fn_val = env_seeker(op_name);
         if (!fn_val || fn_val->type != TYPE_FUNCTION || fn_val->data == NULL) {
             return alloc_value(TYPE_ERROR, "Unknown operator");
         }
-
-        /* SestavenI seznamu argumentu */
-        args = alloc_list();
-        arg = first->next_node;
 
         /* osetreni set inc dec */
         if (strcmp(op_name, "set") == 0 || strcmp(op_name, "inc") == 0 || strcmp(op_name, "dec") == 0){

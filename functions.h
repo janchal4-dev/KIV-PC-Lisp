@@ -32,4 +32,6 @@ Value* builtin_next_equal_or_smaller(List *args);
 Value* builtin_max_val(List *args);
 /* vraceni minimalni hodnoty sekvence */
 Value* builtin_min_val(List *args);
+/* quote*/
+Value *builtin_quote_copy(Value *v);
 #endif

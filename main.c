@@ -256,7 +256,9 @@ int main(void) {
     strcpy(input,"(> 3 1)");
     strcpy(input,"(>= 3 2)");
     strcpy(input,"(max (min 7 5) 4)");
-    strcpy(input,"(max g)");
+    strcpy(input,"(max 25 71)");
+    strcpy(input,"(quote (A B 257 587))");
+    strcpy(input,"(' (A B 257 587))");
     /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 
@@ -273,6 +275,8 @@ int main(void) {
 
     printf("Result = %d\n",*(int*)res->data);
     printf("Result = %s\n",res->data);
+
+    print_value(res);
 
     return EXIT_SUCCESS;
 }
