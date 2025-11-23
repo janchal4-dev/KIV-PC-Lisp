@@ -37,6 +37,7 @@ void env_init() {
     env_add_builtin("max", builtin_max_val);
     env_add_builtin("min", builtin_min_val);
     env_add_builtin("set", builtin_set);
+    env_add_builtin("list", builtin_list);
 
 
 }

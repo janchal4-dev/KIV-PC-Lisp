@@ -511,11 +511,14 @@ Value* builtin_min_val(List *args) {
     return min_max_base(args, 0);
 }
 
-/* pomocná funkce na uppercase symbolu */
+/* pomocna fce na vsechna pismena velka */
 static char *to_uppercase(const char *s) {
-    int len = strlen(s);
-    char *out = malloc(len + 1);
+    int len;
+    char *out;
     int i;
+
+    len = strlen(s);
+    out = malloc(len + 1);
 
     for (i = 0; i < len; i++)
         out[i] = toupper((unsigned char)s[i]);
@@ -524,34 +527,66 @@ static char *to_uppercase(const char *s) {
     return out;
 }
 
-/* hlavní rekurzivní copy funkce */
+/*
+ vrati nevyhodnoceny argument
+ */
 Value *builtin_quote_copy(Value *v) {
+    /* deklarace */
+    char *up;
+    int *node_val;
+    Node *n;
+    List *old_list, *new_list;
+
     /* symbol -> uppercase */
     if (v->type == TYPE_SYMBOL) {
-        char *up = to_uppercase((char*)v->data);
+        up = to_uppercase((char*)v->data);
         return alloc_value(TYPE_SYMBOL, up);
     }
 
 
-    /* integer -> ponechat */
+    /* integer -> ponecha */
     if (v->type == TYPE_INTEGER) {
-        int *n = allocate_integer(*(int*)v->data);
-        return alloc_value(TYPE_INTEGER, n);
+        node_val = allocate_integer(*(int*)v->data);
+        return alloc_value(TYPE_INTEGER, node_val);
     }
 
-    /* list -> zkopíruj každý prvek */
+    /* list -> zkopiruje kazdy prvek */
     if (v->type == TYPE_LIST) {
-        List *old = (List*)v->data;
-        List *newlst = alloc_list();
+        old_list = (List*)v->data;
+        new_list = alloc_list();
 
-        Node *n = old->first_node;
+        n = old_list->first_node;
         while (n) {
-            list_append(newlst, builtin_quote_copy(n->value));
+            list_append(new_list, builtin_quote_copy(n->value));
             n = n->next_node;
         }
 
-        return alloc_value(TYPE_LIST, newlst);
+        return alloc_value(TYPE_LIST, new_list);
     }
 
     return alloc_value(TYPE_ERROR, "quote: unsupported type");
+}
+
+
+/*
+ list
+ */
+Value* builtin_list(List *args) {
+    /* vytvoreni noveho seznamu z argumentu*/
+    List *new_list;
+    Node *n;
+
+    new_list = alloc_list();
+    if (!new_list) {
+        return alloc_value(TYPE_ERROR, "list: out of memory");
+    }
+
+    n = args->first_node;
+    while (n) {
+        /* do noveho seznamu pridam jen odkaz */
+        list_append(new_list, n->value);
+        n = n->next_node;
+    }
+
+    return alloc_value(TYPE_LIST, new_list);
 }

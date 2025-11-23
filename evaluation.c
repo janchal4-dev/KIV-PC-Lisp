@@ -55,7 +55,13 @@ Value* evaluate(Value *value){
         args = alloc_list();
         arg = first->next_node;
 
-        /* osetrerni quote - nesmi se chovat jako bezna funkce */
+
+
+        /*
+         SPECIALNI FUNKCE KTERE SE MUSI CHOVAT JINAK
+         */
+
+        /* osetrerni quote */
         if ((strcmp(op_name, "quote") == 0) || (strcmp(op_name, "'") == 0)) {
             if (!arg)
                 return alloc_value(TYPE_ERROR, "quote: missing argument");
@@ -63,6 +69,24 @@ Value* evaluate(Value *value){
             return builtin_quote_copy(arg->value);
         }
 
+        /* osetreni listu */
+        // if (strcmp(op_name, "list") == 0) {
+        //     List *new_list = alloc_list();
+        //     Node *a = first->next_node;
+        //
+        //     while (a) {
+        //         list_append(new_list, builtin_quote_copy(a->value));
+        //         a = a->next_node;
+        //     }
+        //     /* taky se musi vyhnout evaluate*/
+        //     return alloc_value(TYPE_LIST, new_list);
+        // }
+
+
+
+        /*
+         NORMALNI METODA VYHODNOCOVANI
+         */
 
         /* vyhledani fce v env */
         fn_val = env_seeker(op_name);
