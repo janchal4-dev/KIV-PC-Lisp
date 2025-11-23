@@ -232,8 +232,8 @@ int main(void) {
         "(set x (* x -7))"; */
     char input2[] =
         "(set x 10)"
-        "(inc x 90)"
-        "(dec x 100)";
+        "(set y 90)"
+        "(min x y 999 )";
 
 
     count = 0;
@@ -255,7 +255,8 @@ int main(void) {
     strcpy(input,"(< 1 2 3 4 8)");
     strcpy(input,"(> 3 1)");
     strcpy(input,"(>= 3 2)");
-    strcpy(input,"(min 3 5 8)");
+    strcpy(input,"(max (min 7 5) 4)");
+    strcpy(input,"(max g)");
     /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 
@@ -270,7 +271,8 @@ int main(void) {
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);
 
-    printf("Result = %d\n",res->data);
+    printf("Result = %d\n",*(int*)res->data);
+    printf("Result = %s\n",res->data);
 
     return EXIT_SUCCESS;
 }
