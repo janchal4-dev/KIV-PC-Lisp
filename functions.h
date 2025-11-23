@@ -20,4 +20,12 @@ Value* builtin_set(List *args);
 Value* builtin_eq(List *args);
 /* porovnani na neshodu */
 Value* builtin_not_eq(List *args);
+/* porovnani mensi nez*/
+Value* builtin_next_greater(List *args);
+/* porovnani vetsi nez*/
+Value* builtin_next_smaller(List *args);
+/* porovnani dalsi vetsi roven */
+Value* builtin_next_equal_or_greater(List *args);
+/* porovnani dalsi mensi roven */
+Value* builtin_next_equal_or_smaller(List *args);
 #endif

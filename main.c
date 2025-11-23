@@ -251,7 +251,10 @@ int main(void) {
 
 
     strcpy(input,"(= 7 9)");
-    strcpy(input,"(/= 7 g)");
+    strcpy(input,"(/= 7 9)");
+    strcpy(input,"(< 1 2 3 4 8)");
+    strcpy(input,"(> 3 1)");
+    strcpy(input,"(>= 3 2)");
     /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 

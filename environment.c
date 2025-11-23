@@ -30,6 +30,10 @@ void env_init() {
     env_add_builtin("dec", builtin_dec);
     env_add_builtin("=", builtin_eq);
     env_add_builtin("/=", builtin_not_eq);
+    env_add_builtin("<", builtin_next_greater);
+    env_add_builtin(">", builtin_next_smaller);
+    env_add_builtin("<=", builtin_next_equal_or_greater);
+    env_add_builtin(">=", builtin_next_equal_or_smaller);
 
     env_add_builtin("set", builtin_set);
 

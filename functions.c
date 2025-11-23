@@ -316,37 +316,123 @@ Value* builtin_not_eq(List *args) {
 }
 
 /*
-porovnani na kazdy dalsi vetsi nez predchozi
+ kostra pro vetsi, mensi a vetsi/mensi rovno
  */
-Value* builtin_next_grater(List *args) {
-    int first;
+static Value* compare_sequence(List *args, int option) {
+    int former;
     Node *n;
     Value *v;
+    const char *operator;
+    char msg[64];
 
-    if (args->len < 2)
-        return alloc_value(TYPE_ERROR, "needs at least 2 arguments");
+    /* overeni rovnosti ci nerovnosti */
+    switch (option) {
+        case 0:
+            operator = "<";
+            break;
+        case 1:
+            operator = ">";
+            break;
+        case 2:
+            operator = "<=";
+            break;
+        case 3:
+            operator = ">=";
+            break;
+        default:
+            return alloc_value(TYPE_ERROR, "unknown option");
+    }
+
+    /* kontrola argumentu */
+    if (args->len < 2) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 2 arguments", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
 
     n = args->first_node;
 
-    /* prvni argument musi byt int */
-    if (n->value->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "=: non-integer");
+    /* prvni musi byt integer */
+    if (n->value->type != TYPE_INTEGER) {
+        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
 
-    first = *(int*)n->value->data;
+    /* pro porovnani s predchozim*/
+    former = *(int*)n->value->data;
     n = n->next_node;
-
 
     while (n) {
         v = n->value;
 
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "=: non-integer");
+        if (v->type != TYPE_INTEGER) {
+            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
 
-        if (*(int*)v->data != first)
-            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+        switch (option) {
+            /* < */
+            case 0:
+                /* kdyz je predchozi vetsi ci roven aktualnimu, muze rovnou skoncit*/
+                if (*(int*)v->data <= former) {
+                    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+                }
+                break;
+            /* > */
+            case 1:
+                /*kdyz je predchozi mensi ci roven aktualnimu, muze rovnou skoncit*/
+                if (*(int*)v->data >= former) {
+                    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+                }
+                break;
+            /* <= */
+            case 2:
+                /*kdyz je predchozi vertsi nez aktualni, muze rovnou skoncit*/
+                if (*(int*)v->data < former) {
+                    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+                }
+                break;
+            /* >= */
+            case 3:
+                /*kdyz je predchozi mensi nez aktualnimi, muze rovnou skoncit*/
+                if (*(int*)v->data > former) {
+                    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+                }
+                break;
+        }
 
+        /* nastavi predchozi na dalsi*/
+        former = *(int*)v->data;
+        /* posune se dal*/
         n = n->next_node;
     }
 
     return alloc_value(TYPE_SYMBOL, my_strdup("T"));
+}
+
+/*
+porovnani na kazdy dalsi vetsi nez predchozi
+ */
+Value* builtin_next_greater(List *args) {
+    return compare_sequence(args, 0);
+}
+
+/*
+porovnani na kazdy dalsi mensi nez predchozi
+ */
+Value* builtin_next_smaller(List *args) {
+    return compare_sequence(args, 1);
+}
+
+/*
+porovnani na kazdy dalsi vetsi ci roven predchozimu
+ */
+Value* builtin_next_equal_or_greater(List *args) {
+    return compare_sequence(args, 2);
+}
+
+/*
+porovnani na kazdy dalsi mensi ci roven predchozimu
+ */
+Value* builtin_next_equal_or_smaller(List *args) {
+    return compare_sequence(args, 3);
 }
