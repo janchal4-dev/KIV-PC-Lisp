@@ -249,42 +249,49 @@ Value* builtin_set(List *args) {
 /*
  kostra pro shodu a neshodu
  */
-Value* eq_non_eq_base(List *args, int equal) {
+static Value* eq_non_eq_base(List *args, int equal) {
     int first;
     Node *n;
     Value *v;
-    const char *value_true, *value_false;
+    const char *value_true, *value_false, *operator;
+    char msg[64];
 
     /* overeni rovnosti ci nerovnosti */
     if (equal) {
         value_true = "T";
         value_false = "NIL";
+        operator = "=";
     } else {
         value_true = "NIL";
         value_false = "T";
+        operator = "/=";
     }
 
-    if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "=: needs at least 1 argument");
-
+    if (args->len < 2) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 2 arguments", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
     n = args->first_node;
 
     /* prvni argument musi byt int */
-    if (n->value->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "=: non-integer");
-
+    if (n->value->type != TYPE_INTEGER) {
+        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
     first = *(int*)n->value->data;
     n = n->next_node;
 
     /* jeden argument? → TRUE */ /*!!!!!!!!!!!!!!!!!!!! zjistit si zda ma jeden vratit T nebo vyhodit chybu*/
-    if (!n)
-        return alloc_value(TYPE_SYMBOL, my_strdup(value_true));
+    /*if (!n)
+        return alloc_value(TYPE_SYMBOL, my_strdup(value_true)); */
 
     while (n) {
         v = n->value;
 
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "=: non-integer");
+        if (v->type != TYPE_INTEGER) {
+            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
 
         if (*(int*)v->data != first)
             return alloc_value(TYPE_SYMBOL, my_strdup(value_false));
@@ -306,4 +313,40 @@ Value* builtin_eq(List *args) {
  */
 Value* builtin_not_eq(List *args) {
     return eq_non_eq_base(args, 0);
+}
+
+/*
+porovnani na kazdy dalsi vetsi nez predchozi
+ */
+Value* builtin_next_grater(List *args) {
+    int first;
+    Node *n;
+    Value *v;
+
+    if (args->len < 2)
+        return alloc_value(TYPE_ERROR, "needs at least 2 arguments");
+
+    n = args->first_node;
+
+    /* prvni argument musi byt int */
+    if (n->value->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "=: non-integer");
+
+    first = *(int*)n->value->data;
+    n = n->next_node;
+
+
+    while (n) {
+        v = n->value;
+
+        if (v->type != TYPE_INTEGER)
+            return alloc_value(TYPE_ERROR, "=: non-integer");
+
+        if (*(int*)v->data != first)
+            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+        n = n->next_node;
+    }
+
+    return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }
