@@ -18,6 +18,6 @@ Value* builtin_dec(List *args);
 Value* builtin_set(List *args);
 /* porovnani na shodu */
 Value* builtin_eq(List *args);
-
-
+/* porovnani na neshodu */
+Value* builtin_not_eq(List *args);
 #endif

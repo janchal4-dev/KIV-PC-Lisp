@@ -250,7 +250,7 @@ int main(void) {
     }
 
 
-    strcpy(input,"(= 7 7 7 7 7 7 7 7)");
+    strcpy(input,"(= 7 8)");
     /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 

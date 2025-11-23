@@ -244,38 +244,66 @@ Value* builtin_set(List *args) {
     return val;
 }
 
-/*
- porovnani na shodu
- */
 
-Value* builtin_eq(List *args) {
+
+/*
+ kostra pro shodu a neshodu
+ */
+Value* eq_non_eq_base(List *args, int equal) {
+    int first;
+    Node *n;
+    Value *v;
+    const char *value_true, *value_false;
+
+    /* overeni rovnosti ci nerovnosti */
+    if (equal) {
+        value_true = "T";
+        value_false = "NIL";
+    } else {
+        value_true = "NIL";
+        value_false = "T";
+    }
+
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "=: needs at least 1 argument");
 
-    Node *n = args->first_node;
+    n = args->first_node;
 
-    /* první hodnota musí být integer */
+    /* prvni argument musi byt int */
     if (n->value->type != TYPE_INTEGER)
         return alloc_value(TYPE_ERROR, "=: non-integer");
 
-    int first = *(int*)n->value->data;
+    first = *(int*)n->value->data;
     n = n->next_node;
 
-    /* jeden argument? → TRUE */
+    /* jeden argument? → TRUE */ /*!!!!!!!!!!!!!!!!!!!! zjistit si zda ma jeden vratit T nebo vyhodit chybu*/
     if (!n)
-        return alloc_value(TYPE_SYMBOL, my_strdup("T"));
+        return alloc_value(TYPE_SYMBOL, my_strdup(value_true));
 
     while (n) {
-        Value *v = n->value;
+        v = n->value;
 
         if (v->type != TYPE_INTEGER)
             return alloc_value(TYPE_ERROR, "=: non-integer");
 
         if (*(int*)v->data != first)
-            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+            return alloc_value(TYPE_SYMBOL, my_strdup(value_false));
 
         n = n->next_node;
     }
 
-    return alloc_value(TYPE_SYMBOL, my_strdup("T"));
+    return alloc_value(TYPE_SYMBOL, my_strdup(value_true));
+}
+/*
+ porovnani na shodu
+ */
+Value* builtin_eq(List *args) {
+    return eq_non_eq_base(args, 1);
+}
+
+/*
+ porovnani na neshodu
+ */
+Value* builtin_not_eq(List *args) {
+    return eq_non_eq_base(args, 0);
 }
