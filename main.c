@@ -255,6 +255,7 @@ int main(void) {
     strcpy(input,"(< 1 2 3 4 8)");
     strcpy(input,"(> 3 1)");
     strcpy(input,"(>= 3 2)");
+    strcpy(input,"(min 3 5 8)");
     /*strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf"); */
     count = 0;
 
@@ -269,7 +270,7 @@ int main(void) {
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);
 
-    printf("Result = %s\n",res->data);
+    printf("Result = %d\n",res->data);
 
     return EXIT_SUCCESS;
 }

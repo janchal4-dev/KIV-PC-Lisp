@@ -281,7 +281,7 @@ static Value* eq_non_eq_base(List *args, int equal) {
     first = *(int*)n->value->data;
     n = n->next_node;
 
-    /* jeden argument? → TRUE */ /*!!!!!!!!!!!!!!!!!!!! zjistit si zda ma jeden vratit T nebo vyhodit chybu*/
+    /* jeden argument? -> TRUE */ /*!!!!!!!!!!!!!!!!!!!! zjistit si zda ma jeden vratit T nebo vyhodit chybu*/
     /*if (!n)
         return alloc_value(TYPE_SYMBOL, my_strdup(value_true)); */
 
@@ -435,4 +435,78 @@ porovnani na kazdy dalsi mensi ci roven predchozimu
  */
 Value* builtin_next_equal_or_smaller(List *args) {
     return compare_sequence(args, 3);
+}
+
+/*
+ kostra pro maximum a minimum
+ */
+static Value* min_max_base(List *args, int max) {
+    /* min max podle booleanu */
+    int demandedValue;
+    Node *n;
+    Value *v;
+    const char *operator;
+    char msg[64];
+
+
+    /* overeni rovnosti ci nerovnosti */
+    if (max) {
+        operator = "max";
+    } else {
+        operator = "min";
+    }
+
+    if (args->len < 1) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
+    n = args->first_node;
+
+    /* prvni argument musi byt int */
+    if (n->value->type != TYPE_INTEGER) {
+        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
+    demandedValue = *(int*)n->value->data;
+    n = n->next_node;
+
+    /* jeden argument? -> logicky nejmensi i nejvetsi ->  vrati ho */
+    if (!n)
+        return alloc_value(TYPE_INTEGER, allocate_integer(demandedValue));
+
+    while (n) {
+        v = n->value;
+
+        if (v->type != TYPE_INTEGER) {
+            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
+        /* rozhodnuti zda chceme max ci min*/
+        if (max) {
+            if (*(int*)v->data > demandedValue) {
+                demandedValue = *((int*)v->data);
+            }
+        }
+        /* checeme min*/
+        else {
+            if (*(int*)v->data < demandedValue) {
+                demandedValue = *((int*)v->data);
+            }
+        }
+        n = n->next_node;
+    }
+    return alloc_value(TYPE_INTEGER, allocate_integer(demandedValue));
+}
+
+/*
+ vrati maximalni hodnotu
+ */
+Value* builtin_max_val(List *args) {
+    return min_max_base(args, 1);
+}
+/*
+ vrati minimalni hodnotu
+ */
+Value* builtin_min_val(List *args) {
+    return min_max_base(args, 0);
 }

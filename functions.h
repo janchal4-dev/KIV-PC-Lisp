@@ -28,4 +28,8 @@ Value* builtin_next_smaller(List *args);
 Value* builtin_next_equal_or_greater(List *args);
 /* porovnani dalsi mensi roven */
 Value* builtin_next_equal_or_smaller(List *args);
+/* vraceni maximalni hodnoty sekvence */
+Value* builtin_max_val(List *args);
+/* vraceni minimalni hodnoty sekvence */
+Value* builtin_min_val(List *args);
 #endif
