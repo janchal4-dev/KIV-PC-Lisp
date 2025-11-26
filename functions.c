@@ -7,29 +7,67 @@
 #include "lisp.h"
 #include "list.h"
 #include "environment.h"
- /*
-  scitani +
-  */
-Value* builtin_sum(List *args) {
-    int sum;
-    Node *n;
-    /*printf("PLUS got len=%d\n", args->len); */
 
-    sum = 0;
+/*
+ Kostra pro scitani a nasobeni
+ */
+static Value* sum_mul_base(List *args, int sum_choice) {
+    Node *n;
+    Value *v;
+    const char *operator;
+    char msg[64];
+    int sum;
+
+    /* rozhodnuti mezi sum a mul*/
+    if (sum_choice) {
+        operator = "+";
+        sum = 0;
+        /*printf("+ \n");*/
+    } else {
+        operator = "*";
+        sum = 1;
+        /*printf("*");*/
+    }
+
     n = args->first_node;
 
     while (n) {
-        Value *v = n->value;
+        v = n->value;
 
         /* overeni ze pracujeme s integerem*/
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Non-integer in +");
+        /* kontrola argumentu */
+        if (args->len < 1) {
+            snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
 
-        sum += *(int*)v->data;
+        /* prvni musi byt integer */
+        if (n->value->type != TYPE_INTEGER) {
+            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
+        /* kdyz scitani */
+        if (sum_choice) {
+            sum += *(int*)v->data;
+        }
+        /* jinak nasobeni */
+        else {
+            sum *= *(int*)v->data;
+        }
+
         n = n->next_node;
     }
 
     return alloc_value(TYPE_INTEGER, allocate_integer(sum));
+}
+
+
+
+ /*
+  scitani +
+  */
+Value* builtin_sum(List *args) {
+    return sum_mul_base(args,1);
 }
 
 /*
@@ -72,25 +110,7 @@ Value* builtin_sub(List *args) {
   nasobeni *
   */
 Value* builtin_mul(List *args) {
-    int sum;
-    Node *n;
-    /*printf("PLUS got len=%d\n", args->len); */
-
-    sum = 1;
-    n = args->first_node;
-
-    while (n) {
-        Value *v = n->value;
-
-        /* overeni ze pracujeme s integerem*/
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Non-integer in *");
-
-        sum *= *(int*)v->data;
-        n = n->next_node;
-    }
-
-    return alloc_value(TYPE_INTEGER, allocate_integer(sum));
+    return sum_mul_base(args,0);
 }
 
 
