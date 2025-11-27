@@ -267,7 +267,7 @@ int main(void) {
     strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf");
     strcpy(input,"(list 1 (list 2 3))");
     strcpy(input,"(set arr (list 5 1 7 3 2 6 4 9 8))");
-    strcpy(input, "(+ 2 -3)");
+    strcpy(input, "(/ 256 5)");
     count = 0;
 
     toks = tokenize(input, &count);

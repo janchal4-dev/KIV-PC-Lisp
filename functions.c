@@ -70,40 +70,84 @@ Value* builtin_sum(List *args) {
     return sum_mul_base(args,1);
 }
 
+
 /*
-  odecitani -
-  */
-Value* builtin_sub(List *args) {
+ Kostra pro scitani a nasobeni
+ */
+static Value* sub_dev_base(List *args, int sub_choice) {
     Node *n;
+    Value *v;
+    const char *operator;
+    char msg[64];
     int result;
+
+    /* rozhodnuti mezi sum a mul*/
+    if (sub_choice) {
+        operator = "-";
+    } else {
+        operator = "/";
+    }
+
     n = args->first_node;
 
-    if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Sub needs at least 1 argument");
+    n = args->first_node;
 
-    /* overeni ze jde skutecne o int*/
-    if (n->value->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Non-integer in -");
+    /* overeni ze pracujeme s integerem*/
+    /* kontrola argumentu */
+    if (args->len < 1) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
+
+    /* prvni musi byt integer */
+    if (n->value->type != TYPE_INTEGER) {
+        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
 
     result = *(int*)n->value->data;
     n = n->next_node;
 
-    /* kdyz ma jen jeden argument ==> jeho negace */
+    /* kdyz ma jen jeden argument */
     if (!n) {
-        return alloc_value(TYPE_INTEGER, allocate_integer(-result));
+        /* u minusu to nevadi  ==> jeho negace*/
+        if (sub_choice) {
+            return alloc_value(TYPE_INTEGER, allocate_integer(-result));
+        }
+
+        /* u deleni ==> deli nulu argumentem ==> vysledek 0 */
+        return alloc_value(TYPE_INTEGER, allocate_integer(0));
+
     }
 
     /* odecitaci cyklus */
     while (n) {
         Value *v = n->value;
 
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Non-integer in -");
+        if (v->type != TYPE_INTEGER) {
+            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            return alloc_value(TYPE_ERROR, my_strdup(msg));
+        }
 
-        result -= *(int*)v->data;
+        /* kdyz odecitani */
+        if (sub_choice) {
+            result -= *(int*)v->data;
+        }
+        /* jinak deleni */
+        else {
+            result /= *(int*)v->data;
+        }
+
         n = n->next_node;
     }
     return alloc_value(TYPE_INTEGER, allocate_integer(result));
+}
+
+/*
+  odecitani -
+  */
+Value* builtin_sub(List *args) {
+    return sub_dev_base(args,1);
 }
 
 /*
@@ -118,37 +162,7 @@ Value* builtin_mul(List *args) {
   deleni /
   */
 Value* builtin_dev(List *args) {
-    /* printf("Dev got len=%d\n", args->len); */
-    Node *n;
-    int result;
-    if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Dev needs at least 1 argument");
-
-    n = args->first_node;
-
-    /* overeni ze jde skutecne o int*/
-    if (n->value->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Non-integer in -");
-
-    result = *(int*)n->value->data;
-    n = n->next_node;
-
-    /* kdyz ma jen jeden argument ==> deli nulu argumentem ==> vysledek 0 */
-    if (!n) {
-        return alloc_value(TYPE_INTEGER, allocate_integer(0));
-    }
-
-    /* delici cyklus */
-    while (n) {
-        Value *v = n->value;
-
-        if (v->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Non-integer in /");
-
-        result /= *(int*)v->data;
-        n = n->next_node;
-    }
-    return alloc_value(TYPE_INTEGER, allocate_integer(result));
+    return sub_dev_base(args,0);
 }
 
 /*
