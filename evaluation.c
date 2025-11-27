@@ -7,6 +7,38 @@
 #include "environment.h"
 #include "lisp.h"
 #include "functions.h"
+/* pokud dostanu symbol nebo (quote symbol), vrátím samotný symbol */
+static Value *unwrap_quoted_symbol(Value *v){
+    List *lst;
+    Node *n;
+
+    if (!v) return NULL;
+
+    /* obyčejný symbol necháme být */
+    if (v->type == TYPE_SYMBOL) {
+        return v;
+    }
+
+    /* (quote něco) – chceme ten druhý prvek, pokud je to symbol */
+    if (v->type == TYPE_LIST) {
+        lst = (List*)v->data;
+        if (!lst || lst->len != 2) {
+            return v;
+        }
+
+        n = lst->first_node;
+        if (!n || !n->next_node) return v;
+
+        if (n->value->type == TYPE_SYMBOL &&
+            strcmp((char*)n->value->data, "quote") == 0) {
+
+            /* vrátíme druhý prvek – to je to X v (quote X) */
+            return n->next_node->value;
+            }
+    }
+
+    return v;
+}
 
 
 Value* evaluate(Value *value){
@@ -62,7 +94,7 @@ Value* evaluate(Value *value){
          */
 
         /* osetrerni quote */
-        if ((strcmp(op_name, "quote") == 0) || (strcmp(op_name, "'") == 0)) {
+        if (strcmp(op_name, "quote") == 0 ) {
             if (!arg)
                 return alloc_value(TYPE_ERROR, "quote: missing argument");
             /* musi vratit kopii argumentu bez overeni evaluate */
@@ -83,7 +115,6 @@ Value* evaluate(Value *value){
         // }
 
 
-
         /*
          NORMALNI METODA VYHODNOCOVANI
          */
@@ -99,6 +130,12 @@ Value* evaluate(Value *value){
             /* kontrola minimálne dvou argumentu */
             if (!arg) {
                 return alloc_value(TYPE_ERROR, "Missing Var name");
+            }
+
+            /* první argument: symbol nebo (quote symbol) */
+            Value *name_val = unwrap_quoted_symbol(arg->value);
+            if (!name_val || name_val->type != TYPE_SYMBOL) {
+                return alloc_value(TYPE_ERROR, "set/inc/dec: first arg must be symbol (or 'symbol)");
             }
 
             /* preskoceni prvniho parametru (aby se nevyhodnocoval nazev promenne) */

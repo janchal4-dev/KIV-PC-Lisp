@@ -71,8 +71,8 @@ char **tokenize(const char *input, int *count) {
             continue;
         }
 
-        /* zavorky */
-        if (c == '(' || c == ')') {
+        /* zavorky !!! pridan i apostrof pro funkci quote a promenne */
+        if (c == '(' || c == ')' || c == '\'') {
             /* tokens[tok_i] = malloc(2*sizeof(char)); */
             tokens[tok_i] = malloc(2);
 
