@@ -234,11 +234,20 @@ int main(void) {
         "(set x 10)"
         "(set y 90)"
         "(min x y 999 )";  */
+    // char input2[] =
+    //     "(set 'x 100)"
+    //     "(set 'y x)"
+    //     "(set 'x 15)"
+    //     "(max y x)";
+    // char input2[] =
+    //        "(set 'x 100)"
+    //        "(set 'y x)"
+    //        "(set 'x 15)"
+    //        "(+ y x)";
     char input2[] =
-        "(set x 100)"
-        "(set y x)"
-        "(set x 15)"
-        "(max y x)";
+            "(set 'a 20)"
+           "(set 'a 10)"
+           "(+ 3 a)";
 
 
     count = 0;
@@ -266,21 +275,21 @@ int main(void) {
     strcpy(input,"(' (a B (257 587)))");
     strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf");
     strcpy(input,"(list 1 (list 2 3))");
-    strcpy(input,"(set arr (list 5 1 7 3 2 6 4 9 8))");
-    strcpy(input, "('(1 2 3))");
+    strcpy(input,"(set arr '( 5 1 7 3 2 6 4 9 8))");
+    strcpy(input, "'( a b ( c d ) )");
     count = 0;
 
     toks = tokenize(input, &count);
     pos = 0;
-    /*
-    printf("Tokenů: %d\n", count);expr
-    for (int i = 0; i < count; i++) {
-        printf("tokens[%d] = %s\n", i, toks[i]);
-    }
-*/
+
+    // printf("Tokenů: %d\n", count);
+    // for (int i = 0; i < count; i++) {
+    //     printf("tokens[%d] = %s\n", i, toks[i]);
+    // }
+
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);
-
+    printf("---------------\n");
     print_value(res);
 
     return EXIT_SUCCESS;

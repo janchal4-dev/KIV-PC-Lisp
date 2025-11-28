@@ -75,7 +75,7 @@ char **tokenize(const char *input, int *count) {
         if (c == '(' || c == ')' || c == '\'') {
             /* tokens[tok_i] = malloc(2*sizeof(char)); */
             tokens[tok_i] = malloc(2);
-
+            /*printf("kontrola |%c| \n", c); */
             /* kontrola pameti */
             if (!tokens[tok_i]) {
                 return NULL;

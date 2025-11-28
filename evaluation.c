@@ -11,6 +11,7 @@
 static Value *unwrap_quoted_symbol(Value *v){
     List *lst;
     Node *n;
+    /*printf("kontrola ");*/
 
     if (!v) return NULL;
 
@@ -31,6 +32,7 @@ static Value *unwrap_quoted_symbol(Value *v){
 
         if (n->value->type == TYPE_SYMBOL &&
             strcmp((char*)n->value->data, "quote") == 0) {
+            /*printf("nakonec se stane quote ");*/
 
             /* vrátíme druhý prvek – to je to X v (quote X) */
             return n->next_node->value;
@@ -84,9 +86,8 @@ Value* evaluate(Value *value){
         op_name = (char*)first->value->data;
 
         /* SestavenI seznamu argumentu */
-        args = alloc_list();
         arg = first->next_node;
-
+        args = alloc_list();
 
 
         /*
@@ -95,9 +96,11 @@ Value* evaluate(Value *value){
 
         /* osetrerni quote */
         if (strcmp(op_name, "quote") == 0 ) {
+
             if (!arg)
                 return alloc_value(TYPE_ERROR, "quote: missing argument");
             /* musi vratit kopii argumentu bez overeni evaluate */
+            /*printf("nakonec se stane quote 2");*/
             return builtin_quote_copy(arg->value);
         }
 
@@ -139,7 +142,7 @@ Value* evaluate(Value *value){
             }
 
             /* preskoceni prvniho parametru (aby se nevyhodnocoval nazev promenne) */
-            list_append(args, arg->value);
+            list_append(args, name_val);
             arg = arg->next_node;
 
             /* druhý parametr normálně evaluate() */

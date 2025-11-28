@@ -43,11 +43,12 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
 
     /* --------- OSETRENI APOSTROFU 'X  =>  (quote X) --------- */
     if (strcmp(one_tok, "'") == 0) {
+
         (*pos)++;  /* přeskoč samotný apostrof */
 
         /* musí následovat nějaký výraz */
-        elem = parse_tokens(tokens, pos, count);
-        if (!elem) {
+        Value *inner = parse_tokens(tokens, pos, count);
+        if (!inner) {
             return alloc_value(TYPE_ERROR, "quote: missing expression");
         }
 
@@ -55,9 +56,11 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         lst = alloc_list();
 
         /* symbol "quote" – použij my_strdup, ať jsi ANSI-safe */
+        /* printf("%d",lst->len); */
         list_append(lst, alloc_value(TYPE_SYMBOL, my_strdup("quote")));
-        list_append(lst, elem);
-
+        /*printf("%d",lst->len);*/
+        list_append(lst, inner);
+        /*printf("kontrola \n");*/
         return alloc_value(TYPE_LIST, lst);
     }
 
