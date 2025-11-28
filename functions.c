@@ -646,3 +646,71 @@ Value* builtin_atom(List *args) {
     /* jinak true (T)*/
     return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }
+/*
+ hlededani na indexu - kostra pro funkce car a nth
+ */
+static Value* builtin_index_finder_base(Node *n, int index) {
+    Value *v;
+    List *list;
+    Node *current;
+
+    v = unwrap_quote_any(n->value);
+
+    if (v->type != TYPE_LIST)
+        return alloc_value(TYPE_ERROR, "index: second arg must be list");
+
+    list = (List*)v->data;
+    current = list->first_node;
+
+    /* posun na spravnou pozici */
+    while (current && index > 0) {
+        current = current->next_node;
+        index--;
+    }
+
+    /* mimo rozsah vrati NIL */
+    if (!current)
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+    /* vrátíme *kopii* hodnoty, ne pointer */
+    return builtin_quote_copy(current->value);
+}
+
+Value* builtin_car(List *args) {
+    Node *n;
+
+    /* musi mit jen 1 argument */
+    if (args->len != 1)
+        return alloc_value(TYPE_ERROR, "index: needs 1 argument");
+
+    n = args->first_node;
+    return builtin_index_finder_base(n,0);
+}
+
+/*
+ vraceni n-teho prvku
+ */
+Value* builtin_nth(List *args) {
+    Node *n;
+    Value *v;
+    int index;
+
+    /* kontrola poctu argumentu */
+    if (args->len != 2)
+        return alloc_value(TYPE_ERROR, "index: needs 2 arguments");
+
+    /* prvni argument - index */
+    n = args->first_node;
+    v = unwrap_quote_any(n->value);
+    if (v->type != TYPE_INTEGER)
+        return alloc_value(TYPE_ERROR, "index: first arg must be integer");
+
+    index = *(int*)v->data;
+
+    if (index < 0)
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    /* kdyz to splnilo podminky - vyhledame index_finder*/
+    /* druhy argument = list */
+    n = n->next_node;
+    return builtin_index_finder_base(n, index);
+}

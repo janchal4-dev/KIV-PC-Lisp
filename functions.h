@@ -38,4 +38,8 @@ Value *builtin_quote_copy(Value *v);
 Value* builtin_list(List *args);
 /* atomicita - kdyz je argument cokoliv jineho nez seznam vrati T */
 Value* builtin_atom(List *args);
+/* vraceni prvniho prvku seznamu */
+Value* builtin_car(List *args);
+/* vraceni n-teho prvku seznamu */
+Value* builtin_nth(List *args);
 #endif

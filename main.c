@@ -277,6 +277,8 @@ int main(void) {
     strcpy(input,"(list 1 (list 2 3))");
     strcpy(input,"(set arr '( 5 1 7 3 2 6 4 9 8))");
     strcpy(input, "(atom '(25 3))");
+    strcpy(input, "(nth 0 '(25 3 5))");
+    strcpy(input, "(car '(3 5))");
     count = 0;
 
     toks = tokenize(input, &count);
