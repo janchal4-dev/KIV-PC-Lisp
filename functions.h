@@ -36,4 +36,6 @@ Value* builtin_min_val(List *args);
 Value *builtin_quote_copy(Value *v);
 /* list - */
 Value* builtin_list(List *args);
+/* atomicita - kdyz je argument cokoliv jineho nez seznam vrati T */
+Value* builtin_atom(List *args);
 #endif

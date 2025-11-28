@@ -22,3 +22,33 @@ int *allocate_integer(int n) {
     *p = n;
     return p;
 }
+
+/* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
+Value *unwrap_quote_any(Value *v){
+    List *lst;
+    Node *n, *p;
+
+    if (!v) return NULL;
+
+    if (v->type != TYPE_LIST)
+        return v;
+
+    lst = (List*)v->data;
+
+    if (lst->len != 2)
+        return v;
+
+    n = lst->first_node;
+    p = n->next_node;
+
+    if (!n || !p)
+        return v;
+
+    if (n->value->type == TYPE_SYMBOL &&
+        strcmp((char*)n->value->data, "quote") == 0)
+    {
+        return p->value;
+    }
+
+    return v;
+}

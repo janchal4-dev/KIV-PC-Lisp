@@ -50,8 +50,8 @@ static char *my_strdup(const char *s) {
     return out;
 }
 
-
-
+/* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
+Value *unwrap_quote_any(Value *v);
 
 #endif
 

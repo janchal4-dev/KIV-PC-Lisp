@@ -624,3 +624,25 @@ Value* builtin_list(List *args) {
 
     return alloc_value(TYPE_LIST, new_list);
 }
+
+
+/*
+ atomicita - kdyz je argument cokoliv jineho nez seznam vrati T
+ */
+Value* builtin_atom(List *args) {
+
+    if (args->len != 1)
+        return alloc_value(TYPE_ERROR, "atom needs 1 argument");
+
+    Value *v = args->first_node->value;
+
+    /* zbavi se quote */
+    v = unwrap_quote_any(v);
+
+    /* kdyz list -> vrati false (NIL) */
+    if (v->type == TYPE_LIST)
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+    /* jinak true (T)*/
+    return alloc_value(TYPE_SYMBOL, my_strdup("T"));
+}

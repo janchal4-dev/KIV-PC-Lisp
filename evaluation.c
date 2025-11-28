@@ -7,40 +7,6 @@
 #include "environment.h"
 #include "lisp.h"
 #include "functions.h"
-/* pokud dostanu symbol nebo (quote symbol), vrátím samotný symbol */
-static Value *unwrap_quoted_symbol(Value *v){
-    List *lst;
-    Node *n;
-    /*printf("kontrola ");*/
-
-    if (!v) return NULL;
-
-    /* obyčejný symbol necháme být */
-    if (v->type == TYPE_SYMBOL) {
-        return v;
-    }
-
-    /* (quote něco) – chceme ten druhý prvek, pokud je to symbol */
-    if (v->type == TYPE_LIST) {
-        lst = (List*)v->data;
-        if (!lst || lst->len != 2) {
-            return v;
-        }
-
-        n = lst->first_node;
-        if (!n || !n->next_node) return v;
-
-        if (n->value->type == TYPE_SYMBOL &&
-            strcmp((char*)n->value->data, "quote") == 0) {
-            /*printf("nakonec se stane quote ");*/
-
-            /* vrátíme druhý prvek – to je to X v (quote X) */
-            return n->next_node->value;
-            }
-    }
-
-    return v;
-}
 
 
 Value* evaluate(Value *value){
@@ -136,7 +102,7 @@ Value* evaluate(Value *value){
             }
 
             /* první argument: symbol nebo (quote symbol) */
-            Value *name_val = unwrap_quoted_symbol(arg->value);
+            Value *name_val = unwrap_quote_any(arg->value);
             if (!name_val || name_val->type != TYPE_SYMBOL) {
                 return alloc_value(TYPE_ERROR, "set/inc/dec: first arg must be symbol (or 'symbol)");
             }
