@@ -279,6 +279,8 @@ int main(void) {
     strcpy(input, "(atom '(25 3))");
     strcpy(input, "(nth 0 '(25 3 5))");
     strcpy(input, "(car '(3 5))");
+    strcpy(input, "(cdr '(3 5 7 8 9))");
+    strcpy(input, "(length '(1 2 3 4))");
     count = 0;
 
     toks = tokenize(input, &count);

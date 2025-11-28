@@ -649,15 +649,26 @@ Value* builtin_atom(List *args) {
 /*
  hlededani na indexu - kostra pro funkce car a nth
  */
-static Value* builtin_index_finder_base(Node *n, int index) {
+static Value* builtin_index_finder_base(Node *n, int index, int nth_choice) {
     Value *v;
     List *list;
     Node *current;
+    const char *function;
+    char msg[64];
 
     v = unwrap_quote_any(n->value);
 
-    if (v->type != TYPE_LIST)
-        return alloc_value(TYPE_ERROR, "index: second arg must be list");
+    /* rozhodnuti mezi nth a car */
+    if (nth_choice) {
+        function = "(nth)";
+    } else {
+        function = "(car)";
+    }
+
+    if (v->type != TYPE_LIST) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", function);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
 
     list = (List*)v->data;
     current = list->first_node;
@@ -672,7 +683,7 @@ static Value* builtin_index_finder_base(Node *n, int index) {
     if (!current)
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
-    /* vrátíme *kopii* hodnoty, ne pointer */
+    /* vrati kopii hodnoty */
     return builtin_quote_copy(current->value);
 }
 
@@ -681,10 +692,10 @@ Value* builtin_car(List *args) {
 
     /* musi mit jen 1 argument */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "index: needs 1 argument");
+        return alloc_value(TYPE_ERROR, "Error (car): needs 1 argument");
 
     n = args->first_node;
-    return builtin_index_finder_base(n,0);
+    return builtin_index_finder_base(n,0,0);
 }
 
 /*
@@ -697,13 +708,13 @@ Value* builtin_nth(List *args) {
 
     /* kontrola poctu argumentu */
     if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "index: needs 2 arguments");
+        return alloc_value(TYPE_ERROR, "Error (nth): needs 2 arguments");
 
     /* prvni argument - index */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
     if (v->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "index: first arg must be integer");
+        return alloc_value(TYPE_ERROR, "Error (nth): first arg must be integer");
 
     index = *(int*)v->data;
 
@@ -712,5 +723,86 @@ Value* builtin_nth(List *args) {
     /* kdyz to splnilo podminky - vyhledame index_finder*/
     /* druhy argument = list */
     n = n->next_node;
-    return builtin_index_finder_base(n, index);
+    return builtin_index_finder_base(n, index,1);
+}
+
+/*
+ vraceni seznamu bez prvniho prvku
+ */
+Value* builtin_cdr(List *args) {
+    Node *n;
+    Value *v;
+    List *lst;
+    Node *current;
+
+    /* argument musi mit delku 1 */
+    if (args->len != 1)
+        return alloc_value(TYPE_ERROR, "(cdr): needs 1 argument");
+
+    /* prvni argument – quoted list */
+    n = args->first_node;
+    v = unwrap_quote_any(n->value);
+
+    if (v->type != TYPE_LIST)
+        return alloc_value(TYPE_ERROR, "(cdr): argument must be list");
+
+    lst = (List*)v->data;
+
+    /* prazdny seznam -> vrati NIL */
+    if (lst->first_node == NULL)
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+
+    current = lst->first_node->next_node;
+
+    /* pokud byl seznam jen 1-prvkovo -> vrati NIL */
+    if (!current)
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+    /* vytvoreni noveho seznamu  */
+    List *new_list = alloc_list();
+
+    /* prekopirovani */
+    while (current) {
+        list_append(new_list, builtin_quote_copy(current->value));
+        current = current->next_node;
+    }
+
+    return alloc_value(TYPE_LIST, new_list);
+}
+
+
+/*
+ vraceni delky seznamu
+ */
+Value* builtin_length(List *args) {
+    Node *n;
+    Value *v;
+    List *list;
+    int length;
+    Node *current;
+
+    /* argument musi mit delku 1 */
+    if (args->len != 1)
+        return alloc_value(TYPE_ERROR, "(length): needs 1 argument");
+
+    /* prvni argument – quoted list */
+    n = args->first_node;
+    v = unwrap_quote_any(n->value);
+
+    if (v->type != TYPE_LIST)
+        return alloc_value(TYPE_ERROR, "(length): argument must be list");
+
+    list = (List*)v->data;
+    length = 0;
+    current = list->first_node;
+
+    /* posun na spravnou pozici */
+    while (current ) {
+        current = current->next_node;
+        length++;
+    }
+
+
+    return alloc_value(TYPE_INTEGER, allocate_integer(length));
 }

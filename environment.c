@@ -41,8 +41,8 @@ void env_init() {
     env_add_builtin("atom", builtin_atom);
     env_add_builtin("car", builtin_car);
     env_add_builtin("nth", builtin_nth);
-
-
+    env_add_builtin("cdr", builtin_cdr);
+    env_add_builtin("length", builtin_length);
 
 }
 

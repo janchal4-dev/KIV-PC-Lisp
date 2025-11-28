@@ -42,4 +42,8 @@ Value* builtin_atom(List *args);
 Value* builtin_car(List *args);
 /* vraceni n-teho prvku seznamu */
 Value* builtin_nth(List *args);
+/*  vraceni seznamu bez prvniho prvku */
+Value* builtin_cdr(List *args);
+/* vraceni delky seznamu */
+Value* builtin_length(List *args);
 #endif
