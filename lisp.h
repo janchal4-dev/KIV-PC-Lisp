@@ -9,7 +9,8 @@ typedef enum {
     TYPE_LIST,      /* 2 */
     TYPE_FUNCTION,  /* 3 */
     TYPE_BINDING,   /* 4 */
-    TYPE_ERROR      /* 5 */
+    TYPE_ERROR,     /* 5 */
+    TYPE_BRK        /* 6 */
 } Value_type;
 
 
@@ -41,6 +42,7 @@ typedef struct {
     BuiltinFn func;
 } Function_wrapper;
 
+/* !!!!!!!!!!!!!!!  tohle vsechno musí nutně z .h to by mi Exstein zabil */
 /* kopirovac stringu do nove alokovane pameti*/
 static char *my_strdup(const char *s) {
     size_t len = strlen(s) + 1;
@@ -52,6 +54,12 @@ static char *my_strdup(const char *s) {
 
 /* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
 Value *unwrap_quote_any(Value *v);
+
+/* konstruktor pro break */
+/*Value *make_break() {
+    return alloc_value(TYPE_BRK, NULL);
+}*/
+
 
 #endif
 

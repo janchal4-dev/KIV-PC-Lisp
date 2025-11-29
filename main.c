@@ -234,25 +234,43 @@ int main(void) {
         "(set x 10)"
         "(set y 90)"
         "(min x y 999 )";  */
-    // char input2[] =
-    //     "(set 'x 100)"
-    //     "(set 'y x)"
-    //     "(set 'x 15)"
-    //     "(max y x)";
-    // char input2[] =
-    //        "(set 'x 100)"
-    //        "(set 'y x)"
-    //        "(set 'x 15)"
-    //        "(+ y x)";
-    // char input2[] =
-    //         "(set 'a 20)"
-    //        "(set 'a 10)"
-    //        "(+ 3 a)";
-    char input2[] = "(set arr '( 5 1 7 3 2 6 4 9 8))" "(< (nth 0 arr) (nth 1 arr))";
+    /*char input2[] =
+        "(set 'x 100)"
+        "(set 'y x)"
+        "(set 'x 15)"
+        "(max y x)"; */
+    /*char input2[] =
+           "(set 'x 100)"
+           "(set 'y x)"
+           "(set 'x 15)"
+           "(+ y x)"; */
+    /*char input2[] =
+            "(set 'a 20)"
+           "(set 'a 10)"
+           "(+ 3 a)"; */
+    /*char input2[] = "(set arr '( 5 1 7 3 2 6 4 9 8))" "(< (nth 0 arr) (nth 1 arr))"; */
+    //char input2[] = "(set 'a 5)" "(while (> a 0) (dec a 2))" "(max a -5)";
+    char input2[] = "(set 'sum 0)"
+               "(set 'i 1)"
+               "(while (<= i 3)"
+               "  (set 'j 1)"
+               "  (while (<= j 2)"
+               "    (inc sum j)"
+               "    (inc j 1)"
+               "  )"
+               "  (inc i 1)"
+               ")"
+               "(max sum 0)";
+
 
 
     count = 0;
     char **tokens = tokenize(input2, &count);
+
+    printf("Tokenů: %d\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, tokens[i]);
+    }
 
     pos = 0;
     while (pos < count) {
@@ -283,15 +301,16 @@ int main(void) {
     strcpy(input, "(cdr '(3 5 7 8 9))");
     strcpy(input, "(length '(1 2 3 4))");
     strcpy(input, "(list 1 (list 2 3))");
+    strcpy(input, "(if (> -5 0) 1 (if (= 3 4)2 3))");
     count = 0;
 
     toks = tokenize(input, &count);
     pos = 0;
 
-    // printf("Tokenů: %d\n", count);
-    // for (int i = 0; i < count; i++) {
-    //     printf("tokens[%d] = %s\n", i, toks[i]);
-    // }
+    /* printf("Tokenů: %d\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, toks[i]);
+    } */
 
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);

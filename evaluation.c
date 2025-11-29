@@ -70,6 +70,66 @@ Value* evaluate(Value *value){
             return builtin_quote_copy(arg->value);
         }
 
+        /* osetreni if */
+        if (strcmp(op_name, "if") == 0 ) {
+            int cond_true;
+            Value *cond;
+
+            if (!arg)
+                return alloc_value(TYPE_ERROR, "if: missing condition");
+
+            /* vyhodnoceni podminky  */
+            cond = evaluate(arg->value);
+
+            /* treue vetev */
+            arg = arg->next_node;
+            if (!arg)
+                return alloc_value(TYPE_ERROR, "if: missing true-branch");
+
+            /* TRUE ? */
+            cond_true = 0;
+
+            if (cond->type == TYPE_SYMBOL && strcmp((char*)cond->data, "T") == 0)
+            {
+                cond_true = 1;
+            }
+
+            /* kdyz true -> evaluje 3. parametd */
+            if (cond_true) {
+                return evaluate(arg->value);
+            }
+
+            /* kdyz false */
+            arg = arg->next_node;
+            /* kdyz neni vetev false -> vrati NIL */
+            if (!arg) {
+                return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+            }
+
+            /* 4) evaluuj else větev */
+            return evaluate(arg->value);
+        }
+
+        /* osetreni while */
+        /*if (strcmp(op_name, "while") == 0) {
+            return builtin_while(first->next_node);
+        }*/
+        if (strcmp(op_name, "while") == 0) {
+
+            List *args_while = alloc_list();
+            Node *tmp = first->next_node;
+
+            while (tmp) {
+                list_append(args_while, tmp->value);
+                tmp = tmp->next_node;
+            }
+
+            return builtin_while(args_while);
+        }
+
+
+
+
 
         /*
          NORMALNI METODA VYHODNOCOVANI

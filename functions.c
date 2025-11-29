@@ -7,6 +7,7 @@
 #include "lisp.h"
 #include "list.h"
 #include "environment.h"
+#include "evaluation.h"
 
 /*
  Kostra pro scitani a nasobeni
@@ -805,4 +806,93 @@ Value* builtin_length(List *args) {
 
 
     return alloc_value(TYPE_INTEGER, allocate_integer(length));
+}
+
+/*
+ break - preruseni cyklu
+ * */
+Value* builtin_brk(List *args) {
+    return alloc_value(TYPE_BRK, NULL);
+}
+
+/*
+ cyklus while
+ */
+// Value* builtin_while(List *args) {
+//     Node *n, *body;
+//     Value *cond_expr, *last, *cond;
+//     if (args->len < 1)
+//         return alloc_value(TYPE_ERROR, "(while): needs at least 1 argument");
+//     n = args->first_node;
+//     cond_expr = n;
+//     n = n->next_node;
+//
+//     /* Pokud neni vnitrek -> while nic nedela */
+//     if (!n) {
+//         printf("kontrola");
+//         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+//     }
+//
+//     last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+//
+//     while (1) {
+//         /* vyhodnotíme podmínku */
+//         cond = evaluate(cond_expr);
+//
+//         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0) {
+//             return last;   // while končí
+//         }
+//
+//         /* vyhodnocujeme tělo cyklu */
+//         body = n;
+//         while (body) {
+//             Value *res = evaluate(body->value);
+//
+//             /* break → ukončit cyklus */
+//             if (res && res->type == TYPE_BRK) {
+//                 return last;
+//             }
+//
+//             last = res;
+//             body = body->next_node;
+//         }
+//     }
+// }
+Value* builtin_while(List *args) {
+    Node *n = args->first_node;
+
+    if (!n)
+        return alloc_value(TYPE_ERROR, "(while): missing condition");
+
+    Value *cond_expr = n->value;   // <-- Tohle je správně
+    n = n->next_node;
+
+    if (!n) {
+        printf("kontrola");
+        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    }
+
+    Value *last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+
+    while (1) {
+        /* --- 1) Vyhodnotíme podmínku --- */
+        Value *cond = evaluate(cond_expr);
+
+        /* Podmínka není T → konec cyklu */
+        if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
+            return last;
+
+        /* --- 2) Vyhodnotíme tělo while --- */
+        Node *body = n;
+        while (body) {
+            Value *res = evaluate(body->value);
+
+            /* break → ukončit cyklus */
+            if (res && res->type == TYPE_BRK)
+                return last;
+
+            last = res;
+            body = body->next_node;
+        }
+    }
 }

@@ -46,4 +46,8 @@ Value* builtin_nth(List *args);
 Value* builtin_cdr(List *args);
 /* vraceni delky seznamu */
 Value* builtin_length(List *args);
+/*  break - preruseni cyklu */
+Value* builtin_brk(List *args);
+/* cyklus while */
+Value* builtin_while(List *args);
 #endif

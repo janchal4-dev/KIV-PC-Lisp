@@ -68,6 +68,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     /* -----TVORENI LISTU----- */
     /* ( znamena zacatek noveho vnoreni */
     if (strcmp(one_tok, "(") == 0) {
+        /*printf("BEGIN LIST at token %d\n", *pos);*/
         /* vynechani ( */
         (*pos)++;
 
@@ -102,5 +103,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     /* jinak symbol */
     /*char *sym = strdup(one_tok); */
     sym = my_strdup(one_tok);
+    /*printf("END LIST at token %d\n", *pos);*/
+
     return alloc_value(TYPE_SYMBOL, sym);
 }
