@@ -70,19 +70,6 @@ Value* evaluate(Value *value){
             return builtin_quote_copy(arg->value);
         }
 
-        /* osetreni listu */
-        // if (strcmp(op_name, "list") == 0) {
-        //     List *new_list = alloc_list();
-        //     Node *a = first->next_node;
-        //
-        //     while (a) {
-        //         list_append(new_list, builtin_quote_copy(a->value));
-        //         a = a->next_node;
-        //     }
-        //     /* taky se musi vyhnout evaluate*/
-        //     return alloc_value(TYPE_LIST, new_list);
-        // }
-
 
         /*
          NORMALNI METODA VYHODNOCOVANI

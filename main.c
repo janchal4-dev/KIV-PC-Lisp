@@ -244,10 +244,11 @@ int main(void) {
     //        "(set 'y x)"
     //        "(set 'x 15)"
     //        "(+ y x)";
-    char input2[] =
-            "(set 'a 20)"
-           "(set 'a 10)"
-           "(+ 3 a)";
+    // char input2[] =
+    //         "(set 'a 20)"
+    //        "(set 'a 10)"
+    //        "(+ 3 a)";
+    char input2[] = "(set arr '( 5 1 7 3 2 6 4 9 8))" "(< (nth 0 arr) (nth 1 arr))";
 
 
     count = 0;
@@ -281,6 +282,7 @@ int main(void) {
     strcpy(input, "(car '(3 5))");
     strcpy(input, "(cdr '(3 5 7 8 9))");
     strcpy(input, "(length '(1 2 3 4))");
+    strcpy(input, "(list 1 (list 2 3))");
     count = 0;
 
     toks = tokenize(input, &count);
