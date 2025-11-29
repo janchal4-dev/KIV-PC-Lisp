@@ -249,8 +249,8 @@ int main(void) {
            "(set 'a 10)"
            "(+ 3 a)"; */
     /*char input2[] = "(set arr '( 5 1 7 3 2 6 4 9 8))" "(< (nth 0 arr) (nth 1 arr))"; */
-    //char input2[] = "(set 'a 5)" "(while (> a 0) (dec a 2))" "(max a -5)";
-    char input2[] = "(set 'sum 0)"
+    /*char input2[] = "(set 'a 5)" "(while (> a 0) (dec a 2))" "(max a -5)";*/
+    /*char input2[] = "(set 'sum 0)"
                "(set 'i 1)"
                "(while (<= i 3)"
                "  (set 'j 1)"
@@ -260,26 +260,81 @@ int main(void) {
                "  )"
                "  (inc i 1)"
                ")"
-               "(max sum 0)";
+               "(max sum 0)";*/
+    /*char input2[] =
+                "(set 'i 0)"
+               "(while (<= 0 3)"
+               "  (if (> i 10) (brk))"
+               "  (inc i 1)"
+               ")"
+               "(max i 0)"; */
+
+/*
+     char input2[] = "(set 'arr '(5 1 7 3 2 6 4 9 8))"
+               "(set 'swapped T)"
+               "(set 'len (length arr))"
+    "(print len)"
+               "(while swapped"
+    "(print 'kontrola0)"
+               "  (set 'i 1)"
+               "  (set 'swapped nil)"
+               "  (while (< i len)"
+    "(print 'kontrola1)"
+               "    (set 'num1 (nth (- i 1) arr))"
+               "    (set 'num2 (nth i arr))"
+               "    (if (> num1 num2)"
+               "      (while T"
+               "        (set (nth (- i 1) arr) num2)"
+               "        (set (nth i arr) num1)"
+               "        (set 'swapped T)"
+                            "(print 'kontrola2)"
+               "        (brk)"
+               "      )"
+               "    )"
+               "    (inc i 1)"
+               "  )"
+               ")"
+    "(print swapped)"
+    "(print T)"
+               "(print arr)";
+*/
+   /* char input2[] =
+               "(set 'a 5)"
+                "(inc a 3)"
+               "(print a)"
+               "(set 'd '(1 2 (3 4)))"
+               "(print d)"
+    "(print '(1 2 (3 4)))";*/
 
 
+    /*char input2[] = "(set 'arr '(10 20 30))"
+                    "(print arr)"
+                    "(set (nth 1 arr) -5)"
+                    "(print arr)";*/
+    char input2[] =
+                "(set 'i 0)"
+               "(while T"
+               "  (if (> i 10) (brk))"
+               "  (inc i 1)"
+               ")"
+               "(print i)";
 
     count = 0;
     char **tokens = tokenize(input2, &count);
-
+ /*
     printf("Tokenů: %d\n", count);
     for (int i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
     }
-
+*/
     pos = 0;
     while (pos < count) {
         Value *expr = parse_tokens(tokens, &pos, count);
         if (!expr) break;
 
         Value *res = evaluate(expr);
-        print_value(res);
-        printf("\n");
+        /*print_value(res);
+        printf("\n");*/
     }
 
 

@@ -44,6 +44,8 @@ void env_init() {
     env_add_builtin("cdr", builtin_cdr);
     env_add_builtin("length", builtin_length);
     env_add_builtin("brk", builtin_brk);
+    env_add_builtin("print", builtin_print);
+
 
 
     env_set("if", alloc_value(TYPE_FUNCTION, NULL));

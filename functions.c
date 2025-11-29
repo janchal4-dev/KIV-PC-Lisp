@@ -263,6 +263,7 @@ Value* builtin_dec(List *args) {
 /*
   ulozeni do promenne
   */
+/*
 Value* builtin_set(List *args) {
     Value *name, *val;
 
@@ -276,6 +277,33 @@ Value* builtin_set(List *args) {
         return alloc_value(TYPE_ERROR, "SET: first arg must be symbol");
 
     env_set((char*)name->data, val);
+    return val;
+}
+*/
+Value* builtin_set(List *args) {
+    Node *n;
+    Value *name_val, *val;
+
+    if (args->len != 2)
+        return alloc_value(TYPE_ERROR, "set: needs 2 args");
+
+    /* první argument – UŽ JE vyhodnocený v evaluate() */
+    n = args->first_node;
+    name_val = n->value;
+
+    if (!name_val || name_val->type != TYPE_SYMBOL)
+        return alloc_value(TYPE_ERROR, "set: first arg must be symbol");
+
+    /* jméno proměnné */
+    char *name = (char*)name_val->data;
+
+    /* druhý argument – evaluate() už ho taky vyhodnotil */
+    val = n->next_node->value;
+
+    /* uložit do prostředí */
+    env_set(name, val);
+
+    /* vracíme uloženou hodnotu */
     return val;
 }
 
@@ -818,76 +846,36 @@ Value* builtin_brk(List *args) {
 /*
  cyklus while
  */
-// Value* builtin_while(List *args) {
-//     Node *n, *body;
-//     Value *cond_expr, *last, *cond;
-//     if (args->len < 1)
-//         return alloc_value(TYPE_ERROR, "(while): needs at least 1 argument");
-//     n = args->first_node;
-//     cond_expr = n;
-//     n = n->next_node;
-//
-//     /* Pokud neni vnitrek -> while nic nedela */
-//     if (!n) {
-//         printf("kontrola");
-//         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
-//     }
-//
-//     last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
-//
-//     while (1) {
-//         /* vyhodnotíme podmínku */
-//         cond = evaluate(cond_expr);
-//
-//         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0) {
-//             return last;   // while končí
-//         }
-//
-//         /* vyhodnocujeme tělo cyklu */
-//         body = n;
-//         while (body) {
-//             Value *res = evaluate(body->value);
-//
-//             /* break → ukončit cyklus */
-//             if (res && res->type == TYPE_BRK) {
-//                 return last;
-//             }
-//
-//             last = res;
-//             body = body->next_node;
-//         }
-//     }
-// }
 Value* builtin_while(List *args) {
     Node *n = args->first_node;
 
     if (!n)
         return alloc_value(TYPE_ERROR, "(while): missing condition");
 
-    Value *cond_expr = n->value;   // <-- Tohle je správně
+    Value *cond_expr = n->value;
     n = n->next_node;
 
     if (!n) {
-        printf("kontrola");
+        /*printf("kontrola");*/
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
     }
 
     Value *last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
     while (1) {
-        /* --- 1) Vyhodnotíme podmínku --- */
+        /* vyhodnoceni podminky*/
         Value *cond = evaluate(cond_expr);
 
-        /* Podmínka není T → konec cyklu */
+        /* podminak neni true -> ukonceni cyklu  */
         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
             return last;
 
-        /* --- 2) Vyhodnotíme tělo while --- */
+        /* podminka je true -> vyhodnoceni vnitrku cyklu */
         Node *body = n;
         while (body) {
             Value *res = evaluate(body->value);
 
-            /* break → ukončit cyklus */
+            /* break -> ukonceni cyklu */
             if (res && res->type == TYPE_BRK)
                 return last;
 
@@ -895,4 +883,57 @@ Value* builtin_while(List *args) {
             body = body->next_node;
         }
     }
+}
+
+/*
+ rekurzivni print
+ */
+static void print_value_rec(Value *v) {
+    if (!v) {
+        printf("NIL");
+        return;
+    }
+
+    switch (v->type) {
+        case TYPE_INTEGER:
+            printf("%d", *(int*)v->data);
+            break;
+
+        case TYPE_SYMBOL:
+            printf("%s", (char*)v->data);
+            break;
+
+        case TYPE_LIST: {
+            List *lst = (List*)v->data;
+            Node *n = lst->first_node;
+            printf("(");
+            while (n) {
+                print_value_rec(n->value);
+                if (n->next_node)
+                    printf(" ");
+                n = n->next_node;
+            }
+            printf(")");
+            break;
+        }
+
+        default:
+            printf("<unknown>");
+    }
+}
+/*
+ vypis hodnot
+ */
+Value* builtin_print(List *args) {
+    if (args->len != 1)
+        return alloc_value(TYPE_ERROR, "(print): needs exactly 1 argument");
+
+    Value *v = args->first_node->value;
+
+    /* vytiskne */
+    print_value_rec(v);
+    printf("\n");
+
+    /* jinak vrati NIL */
+    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 }

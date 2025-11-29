@@ -21,12 +21,21 @@ Value* evaluate(Value *value){
     /* pokud cislo -> rovnou vrati*/
     if (value->type == TYPE_INTEGER) {
         /*printf("int\n"); */
+
         return value;
     }
 
     /* pokud symbol -> dohleda v environmentu */
     if (value->type == TYPE_SYMBOL) {
         /*printf("symbol\n"); */
+
+        char *name = (char*)value->data;
+        /* vestavene logicke konstanty */
+        if (strcmp(name, "T") == 0 || strcmp(name, "NIL") == 0) {
+            /* printf("wdojwdo"); */
+            return value;   /* vrať přímo T / NIL, nehledat v env */
+        }
+
         return env_seeker(value->data);
     }
 

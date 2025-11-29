@@ -50,4 +50,6 @@ Value* builtin_length(List *args);
 Value* builtin_brk(List *args);
 /* cyklus while */
 Value* builtin_while(List *args);
+/* vypis hodnot */
+Value* builtin_print(List *args);
 #endif
