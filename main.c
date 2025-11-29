@@ -260,26 +260,24 @@ int main(void) {
                "  )"
                "  (inc i 1)"
                ")"
-               "(max sum 0)";*/
+               "(print sum)"; */
     /*char input2[] =
                 "(set 'i 0)"
                "(while (<= 0 3)"
                "  (if (> i 10) (brk))"
                "  (inc i 1)"
                ")"
-               "(max i 0)"; */
+               "(print i)"; */
 
-/*
+
      char input2[] = "(set 'arr '(5 1 7 3 2 6 4 9 8))"
                "(set 'swapped T)"
                "(set 'len (length arr))"
-    "(print len)"
                "(while swapped"
-    "(print 'kontrola0)"
                "  (set 'i 1)"
                "  (set 'swapped nil)"
                "  (while (< i len)"
-    "(print 'kontrola1)"
+
                "    (set 'num1 (nth (- i 1) arr))"
                "    (set 'num2 (nth i arr))"
                "    (if (> num1 num2)"
@@ -287,17 +285,15 @@ int main(void) {
                "        (set (nth (- i 1) arr) num2)"
                "        (set (nth i arr) num1)"
                "        (set 'swapped T)"
-                            "(print 'kontrola2)"
+
                "        (brk)"
                "      )"
                "    )"
                "    (inc i 1)"
                "  )"
                ")"
-    "(print swapped)"
-    "(print T)"
                "(print arr)";
-*/
+
    /* char input2[] =
                "(set 'a 5)"
                 "(inc a 3)"
@@ -311,14 +307,17 @@ int main(void) {
                     "(print arr)"
                     "(set (nth 1 arr) -5)"
                     "(print arr)";*/
-    char input2[] =
+    /*char input2[] =
                 "(set 'i 0)"
                "(while T"
                "  (if (> i 10) (brk))"
                "  (inc i 1)"
                ")"
-               "(print i)";
-
+               "(print i)";*/
+   /* char input2[] = "(set 'a '(1 2 3 4 5))"
+                    "(print a)"
+                   "(set (nth 2 a) 99)"
+                   "(print a)"; */
     count = 0;
     char **tokens = tokenize(input2, &count);
  /*

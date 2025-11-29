@@ -280,7 +280,7 @@ Value* builtin_set(List *args) {
     return val;
 }
 */
-Value* builtin_set(List *args) {
+Value* builtin_set2(List *args) {
     Node *n;
     Value *name_val, *val;
 
@@ -305,6 +305,111 @@ Value* builtin_set(List *args) {
 
     /* vracíme uloženou hodnotu */
     return val;
+}
+/* !!!!!!!!!!!!!!!!!!!!!! potom hodit někam líp !!!!!!!!!!!!!!!!!!!!!!*/
+Value* unwrap_symbol_or_quoted(Value *v) {
+    Value *u = unwrap_quote_any(v);
+    if (u && u->type == TYPE_SYMBOL)
+        return u;
+    return NULL;
+}
+
+
+/* najde „místo“ (Value*) pro (nth index list) – pro levou stranu SETu */
+static Value* find_nth_place(Value *expr) {
+    List *call;
+    Node *n;
+    Value *fn_sym, *idx_val, *list_val;
+    int idx;
+    List *lst;
+    Node *cur;
+
+    if (!expr || expr->type != TYPE_LIST)
+        return NULL;
+
+    call = (List*)expr->data;
+    if (!call || !call->first_node)
+        return NULL;
+
+    n = call->first_node;
+    fn_sym = n->value;
+
+    /* očekáváme (nth ... ...) */
+    if (!fn_sym || fn_sym->type != TYPE_SYMBOL)
+        return NULL;
+    if (strcmp((char*)fn_sym->data, "nth") != 0)
+        return NULL;
+
+    /* druhý prvek = index */
+    n = n->next_node;
+    if (!n) return NULL;
+    idx_val = evaluate(n->value);
+    idx_val = unwrap_quote_any(idx_val);
+    if (!idx_val || idx_val->type != TYPE_INTEGER)
+        return NULL;
+
+    idx = *(int*)idx_val->data;
+    if (idx < 0) return NULL;
+
+    /* třetí prvek = list */
+    n = n->next_node;
+    if (!n) return NULL;
+    list_val = evaluate(n->value);
+    list_val = unwrap_quote_any(list_val);
+    if (!list_val || list_val->type != TYPE_LIST)
+        return NULL;
+
+    lst = (List*)list_val->data;
+    cur = lst->first_node;
+
+    while (cur && idx > 0) {
+        cur = cur->next_node;
+        idx--;
+    }
+
+    if (!cur) return NULL;
+
+    /* tohle je skutečný Value* uvnitř seznamu */
+    return cur->value;
+}
+
+
+Value* builtin_set(List *args) {
+    Node *n;
+    Value *lhs_expr, *rhs_expr;
+    Value *name_sym;
+    Value *place;   /* pro (nth ...) */
+
+    if (args->len != 2)
+        return alloc_value(TYPE_ERROR, "set: needs 2 args");
+
+    n = args->first_node;
+    lhs_expr = n->value;
+    n = n->next_node;
+    rhs_expr = n->value;
+
+    /* ---------- 1) pokus o proměnnou (a nebo 'a) ---------- */
+    name_sym = unwrap_symbol_or_quoted(lhs_expr);
+    if (name_sym) {
+        char *name = (char*)name_sym->data;
+        Value *rhs = evaluate(rhs_expr);
+        env_set(name, rhs);
+        return rhs;
+    }
+
+    /* ---------- 2) pokus o (nth index list) – přiřazení do LISTU ---------- */
+    place = find_nth_place(lhs_expr);
+    if (place) {
+        Value *rhs = evaluate(rhs_expr);
+
+        /* mutujeme EXISTUJÍCÍ Value uvnitř listu */
+        place->type = rhs->type;
+        place->data = rhs->data;
+        return rhs;
+    }
+
+    /* ---------- 3) nic z toho – chyba ---------- */
+    return alloc_value(TYPE_ERROR, "set: unsupported left side");
 }
 
 

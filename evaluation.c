@@ -136,6 +136,19 @@ Value* evaluate(Value *value){
             return builtin_while(args_while);
         }
 
+        /* osetreni set – předáváme NEVYHODNOCENÉ argumenty */
+        if (strcmp(op_name, "set") == 0) {
+            List *args_set = alloc_list();
+            Node *tmp = first->next_node;
+
+            while (tmp) {
+                list_append(args_set, tmp->value);  /* raw AST Value* */
+                tmp = tmp->next_node;
+            }
+
+            return builtin_set(args_set);
+        }
+
 
 
 
@@ -150,8 +163,8 @@ Value* evaluate(Value *value){
             return alloc_value(TYPE_ERROR, "Unknown operator");
         }
 
-        /* osetreni set inc dec */
-        if (strcmp(op_name, "set") == 0 || strcmp(op_name, "inc") == 0 || strcmp(op_name, "dec") == 0){
+        /* osetreni  inc dec */
+        if (strcmp(op_name, "inc") == 0 || strcmp(op_name, "dec") == 0){
             /* kontrola minimálne dvou argumentu */
             if (!arg) {
                 return alloc_value(TYPE_ERROR, "Missing Var name");
