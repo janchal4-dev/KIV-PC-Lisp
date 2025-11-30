@@ -41,21 +41,21 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     one_tok = tokens[*pos];
     /*printf("PARSED atom '%s'\n", one_tok); */
 
-    /* --------- OSETRENI APOSTROFU 'X  =>  (quote X) --------- */
+    /* --------- osetreni apostrofu 'X  ->  (quote X) --------- */
     if (strcmp(one_tok, "'") == 0) {
 
-        (*pos)++;  /* přeskoč samotný apostrof */
+        (*pos)++;  /* preskoci apostrof */
 
-        /* musí následovat nějaký výraz */
+        /* musi pokracovat vyrazem */
         Value *inner = parse_tokens(tokens, pos, count);
         if (!inner) {
             return alloc_value(TYPE_ERROR, "quote: missing expression");
         }
 
-        /* vytvoř seznam (quote inner) */
+        /* vytvor seznam (quote inner) */
         lst = alloc_list();
 
-        /* symbol "quote" – použij my_strdup, ať jsi ANSI-safe */
+        /* symbol "quote" */
         /* printf("%d",lst->len); */
         list_append(lst, alloc_value(TYPE_SYMBOL, my_strdup("quote")));
         /*printf("%d",lst->len);*/

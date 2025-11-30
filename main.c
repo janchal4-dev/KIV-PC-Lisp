@@ -186,8 +186,6 @@ int main(void) {
 */
 
     env_init();
-    env_add_builtin("+", builtin_sum);
-    env_add_builtin("set", builtin_set);
     /*
     //strcpy(input,"(+ 5 ( - 1 2 3))");
     //strcpy(input,"(- 2)");
@@ -213,7 +211,8 @@ int main(void) {
     else
         printf("Error!\n");
 
-
+    free_value(expr);
+    free_tokens(toks,count);
     /*
     char input2[] =
     "(set x 10)"
@@ -260,7 +259,7 @@ int main(void) {
                "  )"
                "  (inc i 1)"
                ")"
-               "(print sum)"; */
+               "(print sum)";*/
     /*char input2[] =
                 "(set 'i 0)"
                "(while (<= 0 3)"
@@ -327,14 +326,17 @@ int main(void) {
     }
 */
     pos = 0;
+
     while (pos < count) {
-        Value *expr = parse_tokens(tokens, &pos, count);
+        expr = parse_tokens(tokens, &pos, count);
         if (!expr) break;
 
         Value *res = evaluate(expr);
         /*print_value(res);
         printf("\n");*/
+        /*free_value(expr); */
     }
+    free_tokens(tokens,count);
 
 
     strcpy(input,"(= 7 9)");
@@ -345,7 +347,7 @@ int main(void) {
     strcpy(input,"(max (min 7 5) 4)");
     strcpy(input,"(max 25 71)");
     strcpy(input,"(quote (A B 257 587))");
-    strcpy(input,"(' (a B (257 587)))");
+    strcpy(input,"(' (a B (257 587)))"); /* zjistit si co ma delat */
     strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf");
     strcpy(input,"(list 1 (list 2 3))");
     strcpy(input,"(set arr '( 5 1 7 3 2 6 4 9 8))");
@@ -370,6 +372,9 @@ int main(void) {
     res = evaluate(expr);
     printf("---------------\n");
     print_value(res);
+    free_value(expr);        /* <<< pridat */
+    free_tokens(toks,count);
 
+    env_free();
     return EXIT_SUCCESS;
 }

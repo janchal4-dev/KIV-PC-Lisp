@@ -752,7 +752,7 @@ Value* builtin_list(List *args) {
     n = args->first_node;
     while (n) {
         /* do noveho seznamu pridam jen odkaz */
-        list_append(new_list, n->value);
+        list_append(new_list, copy_value(n->value));
         n = n->next_node;
     }
 
@@ -953,6 +953,7 @@ Value* builtin_brk(List *args) {
  */
 Value* builtin_while(List *args) {
     Node *n = args->first_node;
+    Value *last;
 
     if (!n)
         return alloc_value(TYPE_ERROR, "(while): missing condition");
@@ -965,16 +966,21 @@ Value* builtin_while(List *args) {
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
     }
 
-    Value *last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    last = NULL;
+    /*last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));*/
 
     while (1) {
         /* vyhodnoceni podminky*/
         Value *cond = evaluate(cond_expr);
 
         /* podminak neni true -> ukonceni cyklu  */
-        if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
-            return last;
-
+        if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0) {
+            if (last) {
+                return last;
+            }
+            /* kdyz se telo nikdy nespustilo, vrati NIL */
+            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+        }
         /* podminka je true -> vyhodnoceni vnitrku cyklu */
         Node *body = n;
         while (body) {
@@ -1040,5 +1046,6 @@ Value* builtin_print(List *args) {
     printf("\n");
 
     /* jinak vrati NIL */
-    return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    /*return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));*/
+    return v;
 }

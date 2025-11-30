@@ -112,10 +112,3 @@ char **tokenize(const char *input, int *count) {
 }
 
 
-void freeTokens(char **tokens, int count) {
-    int i;
-    for (i = 0; i < count; i++)
-        free(tokens[i]);
-
-    free(tokens);
-}

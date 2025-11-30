@@ -107,3 +107,92 @@ void env_set(char *name, Value *new_value) {
 
     list_append(global_env, alloc_value(TYPE_BINDING, b));
 }
+
+
+/* hluboka kopie hodnoty */
+Value* copy_value(Value *v) {
+    if (!v) return NULL;
+
+    switch (v->type) {
+
+        case TYPE_INTEGER: {
+            int *n = allocate_integer(*(int*)v->data);
+            return alloc_value(TYPE_INTEGER, n);
+        }
+
+        case TYPE_SYMBOL: {
+            char *s = my_strdup((char*)v->data);
+            return alloc_value(TYPE_SYMBOL, s);
+        }
+
+        case TYPE_ERROR: {
+            char *s = my_strdup((char*)v->data);
+            return alloc_value(TYPE_ERROR, s);
+        }
+
+        case TYPE_LIST: {
+            List *lst = (List*)v->data;
+            List *copy = alloc_list();
+
+            Node *cur = lst->first_node;
+            while (cur) {
+                list_append(copy, copy_value(cur->value));
+                cur = cur->next_node;
+            }
+
+            return alloc_value(TYPE_LIST, copy);
+        }
+
+        case TYPE_FUNCTION:
+            return v;   /* never copy functions */
+
+        case TYPE_BRK:
+            return v;   /* also static */
+    }
+
+    return NULL;
+}
+
+Value* evaluate_symbol(Value *value) {
+    char *name = (char*)value->data;
+
+    if (strcmp(name, "T") == 0 || strcmp(name, "NIL") == 0) {
+        char *s = my_strdup(name);
+        return alloc_value(TYPE_SYMBOL, s);
+    }
+
+
+    Value *found = env_seeker(name);
+    if (!found)
+        return alloc_value(TYPE_ERROR, "Unknown variable");
+
+    return found;
+}
+
+
+void env_free() {
+    if (!global_env) return;
+
+    Node *n = global_env->first_node;
+    while (n) {
+        Node *next = n->next_node;
+
+        Value *v = n->value;
+
+        if (v->type == TYPE_BINDING) {
+            Binding *b = (Binding*)v->data;
+
+            free(b->name);
+            /* b->value NEfreeovat! program neni jeho vlastnik */
+            free(b);
+        }
+
+        free(v);   /* Value obal */
+        free(n);   /* Node */
+
+        n = next;
+    }
+
+    free(global_env);
+    global_env = NULL;
+}

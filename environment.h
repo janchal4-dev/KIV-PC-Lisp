@@ -23,4 +23,10 @@ void env_set(char *name, Value *val);
 
 void env_add_builtin(char *name, BuiltinFn fn);
 
+Value* copy_value(Value *v);
+
+Value* evaluate_symbol(Value *value);
+
+void env_free();
+
 #endif
