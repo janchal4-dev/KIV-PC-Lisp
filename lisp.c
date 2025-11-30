@@ -11,6 +11,7 @@ Value *alloc_value(Value_type type, void *data) {
 
     v->type = type;
     v->data = data;
+    v->owned = 1;
     return v;
 }
 
@@ -97,7 +98,7 @@ void free_list_deep(List *lst) {
 
 
 /* rozhodovani o typu */
-void free_value(Value *v) {
+void free_value2(Value *v) {
     if (!v) return;
 
 
@@ -135,6 +136,42 @@ void free_value(Value *v) {
     }
     free(v);
 }
+
+
+
+void free_value(Value *v) {
+    if (!v) return;
+
+    switch (v->type) {
+        case TYPE_INTEGER:
+        case TYPE_SYMBOL:
+        case TYPE_ERROR:
+            /* data je mallocovana (allocate_integer, my_strdup) */
+            free(v->data);
+            break;
+
+        case TYPE_LIST:
+            /* rekurzivne zlikviduje vnoreny seznam */
+            free_list_deep((List*)v->data);
+            break;
+
+        case TYPE_FUNCTION:
+        case TYPE_BRK:
+        case TYPE_BINDING:
+            /* tyhle typy NEPATRI k AST z parseru
+               – jsou pouzivane v environmentu,
+               env_free je vyresi pozdeji.
+               Tady na ne nesahame (ani na data, ani na v->data). */
+            break;
+
+        default:
+            break;
+    }
+
+    /* uvolnime samotnou Value strukturu */
+    free(v);
+}
+
 
 void free_tokens(char **tokens, int count) {
     int i;

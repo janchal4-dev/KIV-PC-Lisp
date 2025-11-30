@@ -17,6 +17,7 @@ typedef enum {
 typedef struct {
     int type;
     void *data;
+    int owned;
 } Value;
 
 typedef struct Node{

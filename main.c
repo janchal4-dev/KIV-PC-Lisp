@@ -259,14 +259,14 @@ int main(void) {
                "  )"
                "  (inc i 1)"
                ")"
-               "(print sum)";*/
+               "(print sum)"; */
     /*char input2[] =
                 "(set 'i 0)"
                "(while (<= 0 3)"
                "  (if (> i 10) (brk))"
                "  (inc i 1)"
                ")"
-               "(print i)"; */
+               "(print i)";  */
 
 
      char input2[] = "(set 'arr '(5 1 7 3 2 6 4 9 8))"
@@ -327,16 +327,26 @@ int main(void) {
 */
     pos = 0;
 
-    while (pos < count) {
+    /*
+   while (pos < count) {
         expr = parse_tokens(tokens, &pos, count);
         if (!expr) break;
 
         Value *res = evaluate(expr);
         /*print_value(res);
         printf("\n");*/
-        /*free_value(expr); */
+        /*free_value(expr);*/
+   /*}*/
+    List *all_exprs = alloc_list();
+
+    while (pos < count) {
+        expr = parse_tokens(tokens, &pos, count);
+        list_append(all_exprs, expr);
+        res = evaluate(expr);
     }
-    free_tokens(tokens,count);
+
+    free_list_deep(all_exprs);
+    free_tokens(tokens, count);
 
 
     strcpy(input,"(= 7 9)");
@@ -372,6 +382,7 @@ int main(void) {
     res = evaluate(expr);
     printf("---------------\n");
     print_value(res);
+    printf("\n---------------\n");
     free_value(expr);        /* <<< pridat */
     free_tokens(toks,count);
 

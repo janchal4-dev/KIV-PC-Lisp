@@ -73,7 +73,7 @@ Value* env_seeker(char *name) {
         node = node->next_node;
     }
 
-    return alloc_value(TYPE_ERROR, "Undefined variable");
+    return alloc_value(TYPE_ERROR, my_strdup("Undefined variable"));
 }
 
 /* nastavi promennou */
@@ -107,6 +107,8 @@ void env_set(char *name, Value *new_value) {
 
     list_append(global_env, alloc_value(TYPE_BINDING, b));
 }
+
+
 
 
 /* hluboka kopie hodnoty */
@@ -164,13 +166,13 @@ Value* evaluate_symbol(Value *value) {
 
     Value *found = env_seeker(name);
     if (!found)
-        return alloc_value(TYPE_ERROR, "Unknown variable");
+        return alloc_value(TYPE_ERROR, my_strdup("Unknown variable"));
 
     return found;
 }
 
 
-void env_free() {
+void env_free2() {
     if (!global_env) return;
 
     Node *n = global_env->first_node;
@@ -189,6 +191,43 @@ void env_free() {
 
         free(v);   /* Value obal */
         free(n);   /* Node */
+
+        n = next;
+    }
+
+    free(global_env);
+    global_env = NULL;
+}
+
+void env_free() {
+    if (!global_env) return;
+
+    Node *n = global_env->first_node;
+    while (n) {
+        Node *next = n->next_node;
+
+        Value *v = n->value;
+
+        if (v->type == TYPE_BINDING) {
+            Binding *b = (Binding*)v->data;
+
+            /* free name */
+            free(b->name);
+
+            /* free value stored in environment */
+            if (b->value) {
+                free_value(b->value);
+            }
+
+            free(b);
+        } else {
+            /* env should contain ONLY bindings
+            but just for safety*/
+            free_value(v);
+        }
+
+        free(v);
+        free(n);
 
         n = next;
     }

@@ -49,7 +49,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         /* musi pokracovat vyrazem */
         Value *inner = parse_tokens(tokens, pos, count);
         if (!inner) {
-            return alloc_value(TYPE_ERROR, "quote: missing expression");
+            return alloc_value(TYPE_ERROR, my_strdup("quote: missing expression"));
         }
 
         /* vytvor seznam (quote inner) */
@@ -78,13 +78,13 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         while (*pos < count && strcmp(tokens[*pos], ")") != 0) {
             elem = parse_tokens(tokens, pos, count);
             if (!elem) {
-                return alloc_value(TYPE_ERROR, "Unexpected end of input");
+                return alloc_value(TYPE_ERROR, my_strdup("Unexpected end of input"));
             }
             list_append(lst, elem);
         }
 
         if (*pos >= count)
-            return alloc_value(TYPE_ERROR, "Missing closing parenthesis");
+            return alloc_value(TYPE_ERROR, my_strdup("Missing closing parenthesis"));
         /* vynechani )*/
         (*pos)++;
 

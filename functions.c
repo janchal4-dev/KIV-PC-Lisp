@@ -175,20 +175,20 @@ Value* builtin_inc(List *args) {
     int current, inc_value, new_value;
 
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Inc: missing variable name");
+        return alloc_value(TYPE_ERROR, my_strdup("Inc: missing variable name"));
 
     n = args->first_node;
     name = n->value;
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "Inc: first argument must be symbol");
+        return alloc_value(TYPE_ERROR, my_strdup("Inc: first argument must be symbol"));
 
     /* nalezeni v environmentu */
     val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Inc: variable is not integer");
+        return alloc_value(TYPE_ERROR, my_strdup("Inc: variable is not integer"));
 
     current = *(int*)val->data;
 
@@ -199,7 +199,7 @@ Value* builtin_inc(List *args) {
     n = n->next_node;
     if (n) {
         if (n->value->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Inc: second argument must be integer");
+            return alloc_value(TYPE_ERROR, my_strdup("Inc: second argument must be integer"));
 
         inc_value = *(int*)n->value->data;
     }
@@ -224,19 +224,19 @@ Value* builtin_dec(List *args) {
     int current, dec_value, new_value;
 
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Dec: missing variable name");
+        return alloc_value(TYPE_ERROR, my_strdup("Dec: missing variable name"));
 
     n = args->first_node;
     name = n->value;
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "Dec: first argument must be symbol");
+        return alloc_value(TYPE_ERROR, my_strdup("Dec: first argument must be symbol"));
 
     val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Dec: variable is not integer");
+        return alloc_value(TYPE_ERROR, my_strdup("Dec: variable is not integer"));
 
     current = *(int*)val->data;
 
@@ -246,7 +246,7 @@ Value* builtin_dec(List *args) {
     n = n->next_node;
     if (n) {
         if (n->value->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "dec: second argument must be integer");
+            return alloc_value(TYPE_ERROR, my_strdup("dec: second argument must be integer"));
 
         dec_value = *(int*)n->value->data;
     }
@@ -285,14 +285,14 @@ Value* builtin_set2(List *args) {
     Value *name_val, *val;
 
     if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "set: needs 2 args");
+        return alloc_value(TYPE_ERROR, my_strdup("set: needs 2 args"));
 
     /* první argument – UŽ JE vyhodnocený v evaluate() */
     n = args->first_node;
     name_val = n->value;
 
     if (!name_val || name_val->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "set: first arg must be symbol");
+        return alloc_value(TYPE_ERROR, my_strdup("set: first arg must be symbol"));
 
     /* jméno proměnné */
     char *name = (char*)name_val->data;
@@ -381,7 +381,7 @@ Value* builtin_set(List *args) {
     Value *place;   /* pro (nth ...) */
 
     if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "set: needs 2 args");
+        return alloc_value(TYPE_ERROR, my_strdup("set: needs 2 args"));
 
     n = args->first_node;
     lhs_expr = n->value;
@@ -409,7 +409,7 @@ Value* builtin_set(List *args) {
     }
 
     /* ---------- 3) nic z toho – chyba ---------- */
-    return alloc_value(TYPE_ERROR, "set: unsupported left side");
+    return alloc_value(TYPE_ERROR, my_strdup("set: unsupported left side"));
 }
 
 
@@ -732,7 +732,7 @@ Value *builtin_quote_copy(Value *v) {
         return alloc_value(TYPE_LIST, new_list);
     }
 
-    return alloc_value(TYPE_ERROR, "quote: unsupported type");
+    return alloc_value(TYPE_ERROR, my_strdup("quote: unsupported type"));
 }
 
 
@@ -746,7 +746,7 @@ Value* builtin_list(List *args) {
 
     new_list = alloc_list();
     if (!new_list) {
-        return alloc_value(TYPE_ERROR, "list: out of memory");
+        return alloc_value(TYPE_ERROR, my_strdup("list: out of memory"));
     }
 
     n = args->first_node;
@@ -766,7 +766,7 @@ Value* builtin_list(List *args) {
 Value* builtin_atom(List *args) {
 
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "atom needs 1 argument");
+        return alloc_value(TYPE_ERROR, my_strdup("atom needs 1 argument"));
 
     Value *v = args->first_node->value;
 
@@ -826,7 +826,7 @@ Value* builtin_car(List *args) {
 
     /* musi mit jen 1 argument */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "Error (car): needs 1 argument");
+        return alloc_value(TYPE_ERROR, my_strdup("Error (car): needs 1 argument"));
 
     n = args->first_node;
     return builtin_index_finder_base(n,0,0);
@@ -842,13 +842,13 @@ Value* builtin_nth(List *args) {
 
     /* kontrola poctu argumentu */
     if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "Error (nth): needs 2 arguments");
+        return alloc_value(TYPE_ERROR, my_strdup("Error (nth): needs 2 arguments"));
 
     /* prvni argument - index */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
     if (v->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Error (nth): first arg must be integer");
+        return alloc_value(TYPE_ERROR, my_strdup("Error (nth): first arg must be integer"));
 
     index = *(int*)v->data;
 
@@ -871,14 +871,14 @@ Value* builtin_cdr(List *args) {
 
     /* argument musi mit delku 1 */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(cdr): needs 1 argument");
+        return alloc_value(TYPE_ERROR, my_strdup("(cdr): needs 1 argument"));
 
     /* prvni argument – quoted list */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
 
     if (v->type != TYPE_LIST)
-        return alloc_value(TYPE_ERROR, "(cdr): argument must be list");
+        return alloc_value(TYPE_ERROR, my_strdup("(cdr): argument must be list"));
 
     lst = (List*)v->data;
 
@@ -918,14 +918,14 @@ Value* builtin_length(List *args) {
 
     /* argument musi mit delku 1 */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(length): needs 1 argument");
+        return alloc_value(TYPE_ERROR, my_strdup("(length): needs 1 argument"));
 
     /* prvni argument – quoted list */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
 
     if (v->type != TYPE_LIST)
-        return alloc_value(TYPE_ERROR, "(length): argument must be list");
+        return alloc_value(TYPE_ERROR, my_strdup("(length): argument must be list"));
 
     list = (List*)v->data;
     length = 0;
@@ -956,7 +956,7 @@ Value* builtin_while(List *args) {
     Value *last;
 
     if (!n)
-        return alloc_value(TYPE_ERROR, "(while): missing condition");
+        return alloc_value(TYPE_ERROR, my_strdup("(while): missing condition"));
 
     Value *cond_expr = n->value;
     n = n->next_node;
@@ -1037,7 +1037,7 @@ static void print_value_rec(Value *v) {
  */
 Value* builtin_print(List *args) {
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(print): needs exactly 1 argument");
+        return alloc_value(TYPE_ERROR, my_strdup("(print): needs exactly 1 argument"));
 
     Value *v = args->first_node->value;
 

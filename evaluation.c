@@ -17,11 +17,15 @@ Value* evaluate(Value *value){
     Value *fn_val;
 
     /* printf("EVAL type=%d, data=%p\n", value->type, value->data); */
+    if (!value) return alloc_value(TYPE_ERROR, my_strdup("Null value"));
+
+    if (value->type == TYPE_ERROR) {
+        return value;
+    }
 
     /* pokud cislo -> rovnou vrati*/
     if (value->type == TYPE_INTEGER) {
         /*printf("int\n"); */
-
         return value;
     }
 
@@ -36,7 +40,7 @@ Value* evaluate(Value *value){
             return value;   /* vrati primo T / NIL, nehledat v env */
         }
 
-        return env_seeker(value->data);
+        return evaluate_symbol(value);
     }
 
     /* pokud list -> prvni operator*/
@@ -49,12 +53,12 @@ Value* evaluate(Value *value){
         /* seznam bez prvku vyvola chybu */
         if (!first){
             /*printf("Empty list\n"); */
-            return alloc_value(TYPE_ERROR, "Empty list");
+            return alloc_value(TYPE_ERROR, my_strdup("Empty list"));
         }
 
         /* prvvni prvek musi byt nazvem funkce */
         if (first->value->type != TYPE_SYMBOL) {
-            return alloc_value(TYPE_ERROR, "Operator must be symbol");
+            return alloc_value(TYPE_ERROR, my_strdup("Operator must be symbol"));
         }
 
         /* jmeno operatoru (+, set, if, while atd.) */
@@ -72,7 +76,7 @@ Value* evaluate(Value *value){
         if (strcmp(op_name, "quote") == 0 ) {
 
             if (!arg)
-                return alloc_value(TYPE_ERROR, "quote: missing argument");
+                return alloc_value(TYPE_ERROR, my_strdup("quote: missing argument"));
             /* musi vratit kopii argumentu bez overeni evaluate */
             /*printf("nakonec se stane quote 2");*/
             return builtin_quote_copy(arg->value);
@@ -84,7 +88,7 @@ Value* evaluate(Value *value){
             Value *cond;
 
             if (!arg)
-                return alloc_value(TYPE_ERROR, "if: missing condition");
+                return alloc_value(TYPE_ERROR, my_strdup("if: missing condition"));
 
             /* vyhodnoceni podminky  */
             cond = evaluate(arg->value);
@@ -92,7 +96,7 @@ Value* evaluate(Value *value){
             /* true vetev */
             arg = arg->next_node;
             if (!arg)
-                return alloc_value(TYPE_ERROR, "if: missing true-branch");
+                return alloc_value(TYPE_ERROR, my_strdup("if: missing true-branch"));
 
             /* TRUE ? */
             cond_true = 0;
@@ -161,7 +165,7 @@ Value* evaluate(Value *value){
         /* vyhledani fce v env */
         fn_val = env_seeker(op_name);
         if (!fn_val || fn_val->type != TYPE_FUNCTION || fn_val->data == NULL) {
-            return alloc_value(TYPE_ERROR, "Unknown operator");
+            return alloc_value(TYPE_ERROR, my_strdup("Unknown operator"));
         }
 
         /* tady teprve alokujeme args pro bezne funkce */
@@ -172,14 +176,14 @@ Value* evaluate(Value *value){
             /* kontrola minimalne jednoho argumentu */
             if (!arg) {
                 free_list_shallow(args);
-                return alloc_value(TYPE_ERROR, "Missing Var name");
+                return alloc_value(TYPE_ERROR, my_strdup("Missing Var name"));
             }
 
             /* prvni argument: symbol nebo (quote symbol) */
             Value *name_val = unwrap_quote_any(arg->value);
             if (!name_val || name_val->type != TYPE_SYMBOL) {
                 free_list_shallow(args);
-                return alloc_value(TYPE_ERROR, "set/inc/dec: first arg must be symbol (or 'symbol)");
+                return alloc_value(TYPE_ERROR, my_strdup("inc/dec: first arg must be symbol (or 'symbol)"));
             }
 
             /* prvni parametr: nevyhodnoceny symbol (resp. rozbaleny) */
@@ -214,5 +218,5 @@ Value* evaluate(Value *value){
     }
 
     /* kdyz to neni nic z hornich ==> je to jiste chybny vyraz */
-    return alloc_value(TYPE_ERROR, "Invalid expression");
+    return alloc_value(TYPE_ERROR, my_strdup("Invalid expression"));
 }
