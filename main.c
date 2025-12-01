@@ -301,6 +301,7 @@ int main(void) {
     }
 */
     pos = 0;
+    /* TADY JE VEŠKEREJ LOST */
     while (pos < count) {
         Value *expr = parse_tokens(tokens, &pos, count);
         if (!expr) break;
@@ -309,6 +310,8 @@ int main(void) {
         /*print_value(res);
         printf("\n");*/
     }
+
+
     free_tokens(tokens, count);
 
 
