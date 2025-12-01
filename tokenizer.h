@@ -2,6 +2,6 @@
 #define TOKENIZER_H
 
 char **tokenize(const char *input, int *count);
-void freeTokens(char **tokens, int count);
+void free_tokens(char **tokens, int count);
 
 #endif

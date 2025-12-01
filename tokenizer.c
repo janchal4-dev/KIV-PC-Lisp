@@ -5,7 +5,7 @@
 #include "tokenizer.h"
 
 /* kontrola paru zavorek */
-int brackets_validation(const char *input) {
+static int brackets_validation(const char *input) {
     int level, i;
     char c;
 
@@ -112,7 +112,7 @@ char **tokenize(const char *input, int *count) {
 }
 
 
-void freeTokens(char **tokens, int count) {
+void free_tokens(char **tokens, int count) {
     int i;
     for (i = 0; i < count; i++)
         free(tokens[i]);

@@ -180,6 +180,7 @@ int main(void) {
 */
     expr = parse_tokens(toks, &pos, count);
     res = evaluate(expr);
+    free_tokens(toks, count);
 
     if (res->type == TYPE_INTEGER)
         printf("Result = %d\n", *(int*)res->data);
@@ -308,6 +309,7 @@ int main(void) {
         /*print_value(res);
         printf("\n");*/
     }
+    free_tokens(tokens, count);
 
 
     strcpy(input,"(= 7 9)");
@@ -343,6 +345,7 @@ int main(void) {
     res = evaluate(expr);
     printf("---------------\n");
     print_value(res);
+    free_tokens(toks, count);
 
     return EXIT_SUCCESS;
 }
