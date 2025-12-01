@@ -157,33 +157,6 @@ int main(void) {
     Value *expr;
     Value *res;
 
-    /*
-    char *buffer;
-    stpcpy(buffer, "(+ 5 ( + 1 2 3))");
-    if (!buffer) {
-        fprintf(stderr, "Nelze otevřít input.txt\n");
-        return EXIT_FAILURE;
-    }
-    char **tokens = tokenize(buffer, &count);
-
-    printf("Tokenů: %d\n", count);
-    for (int i = 0; i < count; i++) {
-        printf("tokens[%d] = %s\n", i, tokens[i]);
-    }
-
-    printf("=== EXPR ===\n");
-    pos = 0;
-    while (pos < count) {
-        Value *expr = parse_tokens(tokens, &pos, count);
-        if (!expr) break;
-
-        print_value(expr);
-        printf("\n");
-    }
-
-    freeTokens(tokens, count);
-    free(buffer);
-*/
 
     env_init();
     env_add_builtin("+", builtin_sum);

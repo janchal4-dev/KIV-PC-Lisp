@@ -2,15 +2,22 @@
 #include <string.h>
 #include "lisp.h"
 #include "list.h"
+#include "gc.h"
 
 Value *alloc_value(Value_type type, void *data) {
-    Value *v = malloc(sizeof(Value));
+    Value *v;
+
+    v = (Value *)malloc(sizeof(Value));
     if (!v) {
         return NULL;
     }
 
     v->type = type;
     v->data = data;
+
+    /* zaregistrujeme Value do GC */
+    gc_register(v, GC_KIND_VALUE);
+
     return v;
 }
 

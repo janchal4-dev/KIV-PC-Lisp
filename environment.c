@@ -4,6 +4,7 @@
 #include "list.h"
 #include "lisp.h"
 #include "functions.h"
+#include "gc.h"
 
 
 void env_add_builtin(char *name, BuiltinFn fn) {
@@ -22,6 +23,10 @@ List *global_env = NULL;
 /* inicializace prazdneho seznamu */
 void env_init() {
     global_env = alloc_list();
+
+    /* garbage collector */
+    gc_set_global_env(global_env);
+
     env_add_builtin("+", builtin_sum);
     env_add_builtin("-", builtin_sub);
     env_add_builtin("*", builtin_mul);

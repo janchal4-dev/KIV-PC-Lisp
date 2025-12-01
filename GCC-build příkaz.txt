@@ -1,1 +1,11 @@
-gcc -std=c89 -pedantic -Wall -Wextra -o lisp main.c environment.c evaluation.c filereader.c functions.c lisp.c list.c parser.c tokenizer.c
+gcc -std=c89 -pedantic -Wall -Wextra -o lisp main.c gc.c environment.c evaluation.c filereader.c functions.c lisp.c list.c parser.c tokenizer.c
+
+
+
+gcc -std=c89 -o lisp main.c environment.c evaluation.c gc.c filereader.c functions.c lisp.c list.c parser.c tokenizer.c
+
+
+
+valgrind valgrind ./lisp
+
+valgrind valgrind --leak-check=full ./lisp
