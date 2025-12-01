@@ -41,21 +41,21 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     one_tok = tokens[*pos];
     /*printf("PARSED atom '%s'\n", one_tok); */
 
-    /* --------- osetreni apostrofu 'X  ->  (quote X) --------- */
+    /* --------- OSETRENI APOSTROFU 'X  =>  (quote X) --------- */
     if (strcmp(one_tok, "'") == 0) {
 
-        (*pos)++;  /* preskoci apostrof */
+        (*pos)++;  /* přeskoč samotný apostrof */
 
-        /* musi pokracovat vyrazem */
+        /* musí následovat nějaký výraz */
         Value *inner = parse_tokens(tokens, pos, count);
         if (!inner) {
-            return alloc_value(TYPE_ERROR, my_strdup("quote: missing expression"));
+            return alloc_value(TYPE_ERROR, "quote: missing expression");
         }
 
-        /* vytvor seznam (quote inner) */
+        /* vytvoř seznam (quote inner) */
         lst = alloc_list();
 
-        /* symbol "quote" */
+        /* symbol "quote" – použij my_strdup, ať jsi ANSI-safe */
         /* printf("%d",lst->len); */
         list_append(lst, alloc_value(TYPE_SYMBOL, my_strdup("quote")));
         /*printf("%d",lst->len);*/
@@ -78,13 +78,13 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         while (*pos < count && strcmp(tokens[*pos], ")") != 0) {
             elem = parse_tokens(tokens, pos, count);
             if (!elem) {
-                return alloc_value(TYPE_ERROR, my_strdup("Unexpected end of input"));
+                return alloc_value(TYPE_ERROR, "Unexpected end of input");
             }
             list_append(lst, elem);
         }
 
         if (*pos >= count)
-            return alloc_value(TYPE_ERROR, my_strdup("Missing closing parenthesis"));
+            return alloc_value(TYPE_ERROR, "Missing closing parenthesis");
         /* vynechani )*/
         (*pos)++;
 
