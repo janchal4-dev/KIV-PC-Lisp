@@ -6,6 +6,7 @@
 #include "parser.h"
 #include "lisp.h"
 #include "list.h"
+#include "gc.h"
 
 static int is_integer(const char *s) {
     /* pokud obsahuje cislo znamenko zjisti zda je cislo na dalsim indexu */
@@ -31,7 +32,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     char *one_tok, *sym;
     List *lst;
     int *n;
-    Value *elem;
+    Value *elem, *v;
 
 
     if (*pos >= count) {
@@ -97,7 +98,8 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     /* test cisla */
     if (is_integer(one_tok)) {
         n = allocate_integer(atoi(one_tok));
-        return alloc_value(TYPE_INTEGER, n);
+        v = alloc_value(TYPE_INTEGER, n);
+        return v;
     }
 
     /* jinak symbol */

@@ -21,7 +21,7 @@ Value *alloc_value(Value_type type, void *data) {
     return v;
 }
 
-int *allocate_integer(int n) {
+int *allocate_integer00(int n) {
     int *p = malloc(sizeof(int));
     if (!p) {
         return NULL;
@@ -29,6 +29,23 @@ int *allocate_integer(int n) {
     *p = n;
     return p;
 }
+int *allocate_integer(int n)
+{
+    int *p;
+
+    p = (int *)malloc(sizeof(int));
+    if (p == NULL) {
+        return NULL;
+    }
+
+    *p = n;
+
+    /* ZAREGISTRUJEME I INTEGER */
+    gc_register(p, GC_KIND_VALUE);
+
+    return p;
+}
+
 
 /* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
 Value *unwrap_quote_any(Value *v){

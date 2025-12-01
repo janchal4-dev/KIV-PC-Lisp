@@ -714,10 +714,9 @@ Value *builtin_quote_copy(Value *v) {
 
     /* integer -> ponecha */
     if (v->type == TYPE_INTEGER) {
-        /*node_val = allocate_integer(*(int*)v->data);
-        return alloc_value(TYPE_INTEGER, node_val);*/
-        /* fix za ucelem snizeni memory leaku */
-        return v;
+        node_val = allocate_integer(*(int*)v->data);
+        return alloc_value(TYPE_INTEGER, node_val);
+
     }
 
     /* list -> zkopiruje kazdy prvek */
