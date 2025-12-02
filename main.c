@@ -11,6 +11,7 @@
 #include "evaluation.h"
 #include "environment.h"
 #include "functions.h"
+#include "gc.h"
 
 
 void print_value(Value *v);
@@ -325,7 +326,7 @@ int main(void) {
     strcpy(input,"(quote (A B 257 587))");
     strcpy(input,"(' (a B (257 587)))");
     strcpy(input,"(+ 4 6 (* 2 6 7 (+ 5 2 ))) 'baf");
-    strcpy(input,"(list 1 (list 2 3))");
+    /*strcpy(input,"(list 1 (list 2 3))");
     strcpy(input,"(set arr '( 5 1 7 3 2 6 4 9 8))");
     strcpy(input, "(atom '(25 3))");
     strcpy(input, "(nth 0 '(25 3 5))");
@@ -333,7 +334,7 @@ int main(void) {
     strcpy(input, "(cdr '(3 5 7 8 9))");
     strcpy(input, "(length '(1 2 3 4))");
     strcpy(input, "(list 1 (list 2 3))");
-    strcpy(input, "(if (> -5 0) 1 (if (= 3 4)2 3))");
+    strcpy(input, "(if (> -5 0) 1 (if (= 3 4)2 3))");*/
     count = 0;
 
     toks = tokenize(input, &count);
@@ -349,6 +350,8 @@ int main(void) {
     printf("---------------\n");
     print_value(res);
     free_tokens(toks, count);
+
+    gc_free_everything();
 
     return EXIT_SUCCESS;
 }

@@ -41,7 +41,7 @@ int *allocate_integer(int n)
     *p = n;
 
     /* ZAREGISTRUJEME I INTEGER */
-    gc_register(p, GC_KIND_VALUE);
+    gc_register(p, GC_KIND_INT);
 
     return p;
 }

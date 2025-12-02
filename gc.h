@@ -10,8 +10,10 @@ typedef enum {
     GC_KIND_LIST  = 1,
     GC_KIND_NODE  = 2,
     GC_KIND_BINDING = 3,
-    GC_KIND_FUNCWRAP = 4
+    GC_KIND_FUNCWRAP = 4,
+    GC_KIND_INT = 5
 } GCKind;
+
 
 /* registrace nove alokovaneho objektu */
 void gc_register(void *ptr, GCKind kind);
@@ -20,5 +22,9 @@ void gc_register(void *ptr, GCKind kind);
 void gc_set_global_env(List *env);
 void gc_collect(Value *root);
 void gc_shutdown(void);
+
+
+void gc_free_everything(void);
+
 
 #endif
