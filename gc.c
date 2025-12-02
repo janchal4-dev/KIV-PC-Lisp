@@ -113,11 +113,12 @@ void gc_free_everything(void)
                     /* b->value má vlastní GCObject – nefreeovat */
                     free(b);
                 }
-            } else if (curr->kind == GC_KIND_FUNCWRAP) {
+            }else if (curr->kind == GC_KIND_FUNCWRAP) {
                 fw = (Function_wrapper *)curr->ptr;
                 if (fw != NULL) {
                     free(fw);
                 }
+
             }
 
             if (prev == NULL) {

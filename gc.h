@@ -11,7 +11,7 @@ typedef enum {
     GC_KIND_NODE  = 2,
     GC_KIND_BINDING = 3,
     GC_KIND_FUNCWRAP = 4,
-    GC_KIND_INT = 5
+    GC_KIND_INT = 5,
 } GCKind;
 
 

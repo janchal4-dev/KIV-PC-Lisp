@@ -10,8 +10,12 @@
 void env_add_builtin(char *name, BuiltinFn fn) {
     Value *v;
     Function_wrapper *wrap;
-    wrap = malloc(sizeof(Function_wrapper));
+
+    wrap = (Function_wrapper*)malloc(sizeof(Function_wrapper));
     wrap->func = fn;
+
+    /* garbage collector - registrace */
+    gc_register(wrap, GC_KIND_FUNCWRAP);
 
     v = alloc_value(TYPE_FUNCTION, wrap);
     env_set(name, v);
@@ -24,7 +28,7 @@ List *global_env = NULL;
 void env_init() {
     global_env = alloc_list();
 
-    /* garbage collector */
+    /* garbage collector - registrace */
     gc_set_global_env(global_env);
 
     env_add_builtin("+", builtin_sum);
@@ -109,6 +113,9 @@ void env_set(char *name, Value *new_value) {
     /*b->name = strdup(name); */
     b->name = my_strdup(name);
     b->value = new_value;
+
+    /* garbage collector - registrace */
+    gc_register(b, GC_KIND_BINDING);
 
     list_append(global_env, alloc_value(TYPE_BINDING, b));
 }
