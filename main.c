@@ -13,6 +13,8 @@
 #include "functions.h"
 #include "gc.h"
 
+/* navratova hodnota */
+int return_value = 0;
 
 void print_value(Value *v);
 void print_list(List *lst);
@@ -43,8 +45,28 @@ void print_value(Value *v) {
             printf(")");
             break;
         }
+        case TYPE_ERROR:
+            /* v->data je zpravidla char* */
+            printf("Error: %s", v->data ? (char*)v->data : "<no message>");
+            return_value = 2;
+            break;
+
+        case TYPE_FUNCTION:
+            printf("<function>");
+            break;
+
+        case TYPE_BINDING:
+            printf("<binding>");
+            break;
+
+        case TYPE_BRK:
+            printf("<break>");
+            break;
+
         default:
-            printf("<unknown>");
+            /* Debug – ať hned vidíš co to je za číslo */
+            printf("<unknown type=%d data=%p>", v->type, v->data);
+            break;
     }
 }
 
@@ -244,7 +266,7 @@ int main(void) {
                "(print i)";  */
 
 
-     char input2[] = "(set 'arr '( 53 105 80 9 8 120 5 39 16 123 18 34 112 38 84 54 96 135 43 17 126 106 28 23 95 12 60 19 10 130 41 68 75 55 119 102 86 110 107 94 30 63 124 108 4 45 71 47 115 49 56 6 104 27 89 100 24 48 15 113 98 93 46 33 61 133 35 58 87 2 117 103 20 97 11 14 131 73 82 57 134 37 129 3 26 114 13 81 7 128 66 70 85 77 99 44 1 122 50 91 72 69 83 22 92 74 21 125 111 88 67 76 42 40 121 62 59 101 132 116 36 29 118 127 31 90 78 25 79 109 51 32 65 64))"
+     /*char input2[] = "(set 'arr '( 53 105 80 9 8 120 5 39 16 123 18 34 112 38 84 54 96 135 43 17 126 106 28 23 95 12 60 19 10 130 41 68 75 55 119 102 86 110 107 94 30 63 124 108 4 45 71 47 115 49 56 6 104 27 89 100 24 48 15 113 98 93 46 33 61 133 35 58 87 2 117 103 20 97 11 14 131 73 82 57 134 37 129 3 26 114 13 81 7 128 66 70 85 77 99 44 1 122 50 91 72 69 83 22 92 74 21 125 111 88 67 76 42 40 121 62 59 101 132 116 36 29 118 127 31 90 78 25 79 109 51 32 65 64))"
                "(set 'swapped T)"
                "(set 'len (length arr))"
                "(while swapped"
@@ -288,10 +310,13 @@ int main(void) {
                "  (inc i 1)"
                ")"
                "(print i)";*/
-   /* char input2[] = "(set 'a '(1 2 3 4 5))"
+    /*char input2[] = "(set 'a '(1 2 3 4 5))"
                     "(print a)"
                    "(set (nth 2 a) 99)"
-                   "(print a)"; */
+                   "(print a)";*/
+    char input2[] = "(+(+ 1 2) 3)";
+    /*char input2[] = "(+ NIL 1 )";*/
+    /**/
     count = 0;
     char **tokens = tokenize(input2, &count);
  /*
@@ -307,9 +332,9 @@ int main(void) {
         if (!expr) break;
 
         Value *res = evaluate(expr);
+        print_value(res);
+        printf("\n");
         gc_free_temporaries();
-        /*print_value(res);
-        printf("\n");*/
     }
     /*gc_free_temporaries();*/
     free_tokens(tokens, count);
@@ -351,5 +376,5 @@ int main(void) {
 
     gc_free_everything();
 
-    return EXIT_SUCCESS;
+    return return_value;
 }
