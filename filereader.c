@@ -37,6 +37,12 @@ char *file_reader(const char *filename) {
             continue;
         }
 
+        /* zachovani mezer */
+        if (c == '\n' || c == '\t' || c == '\r') {
+            buffer[pos++] = ' ';
+            continue;
+        }
+
         buffer[pos++] = (char)c;
     }
 

@@ -117,34 +117,6 @@ int main(void) {
 
     freeTokens(tokens, count);
 
-
-    /* --- ČTENÍ ZE SOUBORU --- */
-    /*char *buffer = file_reader("input.txt");
-    if (!buffer) {
-        printf("Nelze otevřít input.txt\n");
-        return 1;
-    }
-    count = 0;
-    tokens = tokenize(buffer, &count);
-
-    /*
-    printf("\n Tokeny ze souboru\n");
-    printf("%d \n",count);
-    for (i = 0; i < count; i++) {
-        printf("tokens[%d] = %s\n", i, tokens[i]);
-    }
-*/
-
-    /*
-    while (pos < count) {
-        Value *expr = parse_tokens(tokens, &pos, count);
-        if (!expr) break;
-        printf("EXPR: ");
-        print_value(expr);
-        printf("\n");
-    }
-    */
-
 /*
 
     char *buffer = file_reader("input.txt");
@@ -288,7 +260,7 @@ int main(void) {
                "    (inc i 1)"
                "  )"
                ")"
-               "(print arr)";
+               "(print arr)";*/
 
    /* char input2[] =
                "(set 'a 5)"
@@ -310,11 +282,11 @@ int main(void) {
                "  (inc i 1)"
                ")"
                "(print i)";*/
-    /*char input2[] = "(set 'a '(1 2 3 4 5))"
+    char input2[] = "(set 'a '(1 2 3 4 5))"
                     "(print a)"
                    "(set (nth 2 a) 99)"
-                   "(print a)";*/
-    char input2[] = "(+(+ 1 2) 3)";
+                   "(print a)";
+    /*char input2[] = "(+(+ 1 2) 3)";
     /*char input2[] = "(+ NIL 1 )";*/
     /**/
     count = 0;
@@ -373,6 +345,35 @@ int main(void) {
     printf("---------------\n");
     print_value(res);
     free_tokens(toks, count);
+
+    /* --- ČTENÍ ZE SOUBORU --- */
+    char *buffer = file_reader("input.txt");
+    if (!buffer) {
+        printf("Nelze otevřít input.txt\n");
+        return 1;
+    }
+    count = 0;
+    tokens = tokenize(buffer, &count);
+
+    printf("INPUT:\n%s\n", buffer);
+
+
+    /*printf("\n Tokeny ze souboru\n");
+    printf("%d \n",count);*/
+
+
+    while (pos < count) {
+        Value *expr = parse_tokens(tokens, &pos, count);
+        if (!expr) break;
+        /*printf("EXPR: ");
+        print_value(expr);
+        printf("\n");*/
+        Value *res = evaluate(expr);
+        print_value(res);
+        printf("\n");
+        gc_free_temporaries();
+    }
+
 
     gc_free_everything();
 
