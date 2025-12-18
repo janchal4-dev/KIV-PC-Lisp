@@ -260,52 +260,7 @@ Value* builtin_dec(List *args) {
 
 
 
-/*
-  ulozeni do promenne
-  */
-/*
-Value* builtin_set(List *args) {
-    Value *name, *val;
 
-    if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "SET needs 2 arguments");
-
-    name = args->first_node->value;
-    val  = args->first_node->next_node->value;
-
-    if (name->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "SET: first arg must be symbol");
-
-    env_set((char*)name->data, val);
-    return val;
-}
-*/
-Value* builtin_set2(List *args) {
-    Node *n;
-    Value *name_val, *val;
-
-    if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "set: needs 2 args");
-
-    /* první argument – UŽ JE vyhodnocený v evaluate() */
-    n = args->first_node;
-    name_val = n->value;
-
-    if (!name_val || name_val->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "set: first arg must be symbol");
-
-    /* jméno proměnné */
-    char *name = (char*)name_val->data;
-
-    /* druhý argument – evaluate() už ho taky vyhodnotil */
-    val = n->next_node->value;
-
-    /* uložit do prostředí */
-    env_set(name, val);
-
-    /* vracíme uloženou hodnotu */
-    return val;
-}
 /* !!!!!!!!!!!!!!!!!!!!!! potom hodit někam líp !!!!!!!!!!!!!!!!!!!!!!*/
 Value* unwrap_symbol_or_quoted(Value *v) {
     Value *u = unwrap_quote_any(v);
@@ -313,7 +268,6 @@ Value* unwrap_symbol_or_quoted(Value *v) {
         return u;
     return NULL;
 }
-
 
 /* najde „místo“ (Value*) pro (nth index list) – pro levou stranu SETu */
 static Value* find_nth_place(Value *expr) {
@@ -372,6 +326,10 @@ static Value* find_nth_place(Value *expr) {
     /* tohle je skutečný Value* uvnitř seznamu */
     return cur->value;
 }
+
+/*
+  ulozeni do promenne
+  */
 
 
 Value* builtin_set(List *args) {

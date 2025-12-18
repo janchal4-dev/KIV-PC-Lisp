@@ -245,7 +245,7 @@ int main(void) {
                "(print i)"; */
 
 
-     char input2[] = "(set 'arr '(5 1 7 3 2 6 4 9 8))"
+     char input2[] = "(set 'arr '( 5 1 7 3 2 6 4 9 8))"
                "(set 'swapped T)"
                "(set 'len (length arr))"
                "(while swapped"
