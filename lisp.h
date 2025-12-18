@@ -28,12 +28,16 @@ typedef struct {
     int len;
     Node *first_node;
     Node *last_node;
+    int persistent;
 } List;
 
 /* funkce pro alokaci */
 Value *alloc_value(Value_type type, void *data);
-int *allocate_integer(int n);
+Value *alloc_value_persistent(Value_type type, void *data);
 
+
+int *allocate_integer(int n);
+int *allocate_integer_persistent(int n);
 /* typ pro vsechny funkce*/
 typedef Value* (*BuiltinFn)(List*);
 

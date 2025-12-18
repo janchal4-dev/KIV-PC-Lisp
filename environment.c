@@ -15,9 +15,11 @@ void env_add_builtin(char *name, BuiltinFn fn) {
     wrap->func = fn;
 
     /* garbage collector - registrace */
-    gc_register(wrap, GC_KIND_FUNCWRAP);
+    /*gc_register(wrap, GC_KIND_FUNCWRAP);*/
+    gc_register_persistent(wrap, GC_KIND_FUNCWRAP);
 
-    v = alloc_value(TYPE_FUNCTION, wrap);
+    /* v = alloc_value(TYPE_FUNCTION, wrap);*/
+    v = alloc_value_persistent(TYPE_FUNCTION, wrap);
     env_set(name, v);
 }
 
@@ -26,7 +28,8 @@ List *global_env = NULL;
 
 /* inicializace prazdneho seznamu */
 void env_init() {
-    global_env = alloc_list();
+    /*global_env = alloc_list();*/
+    global_env = alloc_list_persistent();
 
     /* garbage collector - registrace */
     gc_set_global_env(global_env);
@@ -85,37 +88,78 @@ Value* env_seeker(char *name) {
     return alloc_value(TYPE_ERROR, "Undefined variable");
 }
 
+
+Value *clone_value_persistent(Value *src) {
+    if (!src) return NULL;
+
+    switch (src->type) {
+        case TYPE_INTEGER:
+            return alloc_value_persistent(
+                TYPE_INTEGER,
+                allocate_integer_persistent(*(int*)src->data)
+            );
+
+        case TYPE_SYMBOL:
+            return alloc_value_persistent(
+                TYPE_SYMBOL,
+                my_strdup(src->data)
+            );
+
+        case TYPE_LIST: {
+            List *old = src->data;
+            List *new = alloc_list_persistent();
+
+            Node *n = old->first_node;
+            while (n) {
+                list_append(new, clone_value_persistent(n->value));
+                n = n->next_node;
+            }
+            return alloc_value_persistent(TYPE_LIST, new);
+        }
+
+        default:
+            return alloc_value_persistent(src->type, src->data);
+    }
+}
+
+
+
 /* nastavi promennou */
-void env_set(char *name, Value *new_value) {
+void env_set(char *name, Value *new_value)
+{
     Node *node;
-    Value *value;
     Binding *b;
+    Value *stored;
+
+    /* VŽDY uložíme persistent kopii */
+    stored = clone_value_persistent(new_value);
 
     node = global_env->first_node;
 
-    /* prochazeni seznamu kdyby nahodou uz existovala */
+    /* pokud proměnná existuje, přepíšeme ji */
     while (node) {
-        value = node->value;
+        Value *v = node->value;
 
-        if (value->type == TYPE_BINDING) {
-            b = (Binding*)value->data;
-            /* kdyz promenna existuje -> prepise */
+        if (v->type == TYPE_BINDING) {
+            b = (Binding*)v->data;
+
             if (strcmp(b->name, name) == 0) {
-                b->value = new_value;
+                b->value = stored;
                 return;
             }
         }
         node = node->next_node;
     }
 
-    /* vytvoreni nove promenne */
+    /* jinak vytvoříme nový binding */
     b = malloc(sizeof(Binding));
-    /*b->name = strdup(name); */
     b->name = my_strdup(name);
-    b->value = new_value;
+    b->value = stored;
 
-    /* garbage collector - registrace */
-    gc_register(b, GC_KIND_BINDING);
+    gc_register_persistent(b, GC_KIND_BINDING);
 
-    list_append(global_env, alloc_value(TYPE_BINDING, b));
+    list_append(
+        global_env,
+        alloc_value_persistent(TYPE_BINDING, b)
+    );
 }

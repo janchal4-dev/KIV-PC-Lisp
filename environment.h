@@ -23,4 +23,6 @@ void env_set(char *name, Value *val);
 
 void env_add_builtin(char *name, BuiltinFn fn);
 
+Value *clone_value_persistent(Value *src);
+
 #endif

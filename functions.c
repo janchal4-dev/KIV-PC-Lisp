@@ -207,8 +207,10 @@ Value* builtin_inc(List *args) {
     new_value = current + inc_value;
 
     /* uloz zpet do env */
-    env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
-
+    /*env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));*/
+    Value *pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
+    env_set((char*)name->data, pv);
+    return pv;
     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
 
@@ -253,8 +255,10 @@ Value* builtin_dec(List *args) {
 
     new_value = current - dec_value;
 
-    env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));
-
+    /*env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value))); */
+    Value *pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
+    env_set((char*)name->data, pv);
+    return pv;
     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
 
@@ -351,19 +355,32 @@ Value* builtin_set(List *args) {
     if (name_sym) {
         char *name = (char*)name_sym->data;
         Value *rhs = evaluate(rhs_expr);
-        env_set(name, rhs);
-        return rhs;
+        /*env_set(name, rhs);*/
+        Value *rhs_persistent = clone_value_persistent(rhs);
+        env_set(name, rhs_persistent);
+        /*return rhs;*/
+        return rhs_persistent;
+
     }
 
     /* ---------- 2) pokus o (nth index list) – přiřazení do LISTU ---------- */
     place = find_nth_place(lhs_expr);
     if (place) {
-        Value *rhs = evaluate(rhs_expr);
+        /*Value *rhs = evaluate(rhs_expr);
 
         /* mutujeme EXISTUJÍCÍ Value uvnitř listu */
-        place->type = rhs->type;
+        /*place->type = rhs->type;
         place->data = rhs->data;
-        return rhs;
+        return rhs;*/
+
+        Value *rhs = evaluate(rhs_expr);
+        Value *rhs_persistent = clone_value_persistent(rhs);
+
+        place->type = rhs_persistent->type;
+        place->data = rhs_persistent->data;
+
+        return rhs_persistent;
+
     }
 
     /* ---------- 3) nic z toho – chyba ---------- */

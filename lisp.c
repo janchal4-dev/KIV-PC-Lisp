@@ -4,6 +4,7 @@
 #include "list.h"
 #include "gc.h"
 
+/* alokace docasna - jen pro jeden pruchod*/
 Value *alloc_value(Value_type type, void *data) {
     Value *v;
 
@@ -18,6 +19,21 @@ Value *alloc_value(Value_type type, void *data) {
     /* zaregistrujeme Value do GC */
     gc_register(v, GC_KIND_VALUE);
 
+    return v;
+}
+/* alokace trvala - uvolneni az na konci behu programu */
+Value *alloc_value_persistent(Value_type type, void *data) {
+    Value *v;
+
+    v = (Value *)malloc(sizeof(Value));
+    if (!v) {
+        return NULL;
+    }
+
+    v->type = type;
+    v->data = data;
+    /* zaregistrujeme Value do GC */
+    gc_register_persistent(v, GC_KIND_VALUE);
     return v;
 }
 
@@ -42,6 +58,23 @@ int *allocate_integer(int n)
 
     /* ZAREGISTRUJEME I INTEGER */
     gc_register(p, GC_KIND_INT);
+
+    return p;
+}
+
+int *allocate_integer_persistent(int n)
+{
+    int *p;
+
+    p = (int *)malloc(sizeof(int));
+    if (p == NULL) {
+        return NULL;
+    }
+
+    *p = n;
+
+    /* ZAREGISTRUJEME I INTEGER */
+    gc_register_persistent(p, GC_KIND_INT);
 
     return p;
 }

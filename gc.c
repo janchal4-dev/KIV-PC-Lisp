@@ -5,14 +5,21 @@
 #include "environment.h"
 #include "functions.h"
 
+typedef enum {
+    GC_LIFETIME_TEMP,
+    GC_LIFETIME_PERSISTENT
+} GCLifetime;
 
-/* záznam o jednom sledovaném objektu */
+
+/* záznam o jednom sledovaném objektu - dát do .h nakonec*/
 typedef struct GCObject {
     void *ptr;
     int kind;
-    int marked;
+    /*int marked;*/
+    GCLifetime lifetime;
     struct GCObject *next;
 } GCObject;
+
 
 /* jednosměrný seznam všech registrovaných objektů */
 static GCObject *gc_objects = NULL;
@@ -21,7 +28,7 @@ static GCObject *gc_objects = NULL;
    (zatím nepoužito, využijeme později v mark fázi) */
 static List *gc_global_env = NULL;
 
-void gc_register(void *ptr, GCKind kind)
+void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
 {
     GCObject *obj;
 
@@ -38,12 +45,22 @@ void gc_register(void *ptr, GCKind kind)
 
     obj->ptr = ptr;
     obj->kind = (int)kind;
-    obj->marked = 0;
-
+    /*obj->marked = 0; */
+    obj->lifetime = lifetime;
     /* vložíme na začátek seznamu */
     obj->next = gc_objects;
     gc_objects = obj;
 }
+
+
+void gc_register(void *ptr, GCKind kind) {
+    gc_register_internal(ptr, kind, GC_LIFETIME_TEMP);
+}
+
+void gc_register_persistent(void *ptr, GCKind kind) {
+    gc_register_internal(ptr, kind, GC_LIFETIME_PERSISTENT);
+}
+
 
 void gc_set_global_env(List *env)
 {
@@ -76,8 +93,89 @@ void gc_shutdown(void)
     gc_global_env = NULL;
 }
 
+static void gc_free_object_payload(GCObject *obj)
+{
+    switch (obj->kind) {
+        case GC_KIND_NODE:
+            free((Node*)obj->ptr);
+            break;
+
+        case GC_KIND_BINDING: {
+            Binding *b = obj->ptr;
+            free(b->name);
+            free(b);
+            break;
+        }
+
+        case GC_KIND_FUNCWRAP:
+            free(obj->ptr);
+            break;
+
+        case GC_KIND_VALUE: {
+            Value *v = obj->ptr;
+            if (v->type == TYPE_SYMBOL)
+                free(v->data);
+            free(v);
+            break;
+        }
+
+        case GC_KIND_LIST:
+            free(obj->ptr);
+            break;
+
+        case GC_KIND_INT:
+            free(obj->ptr);
+            break;
+    }
+}
+
+
+void gc_free_temporaries(void)
+{
+    GCObject *curr = gc_objects;
+    GCObject *prev = NULL;
+
+    while (curr) {
+        GCObject *next = curr->next;
+
+        if (curr->lifetime == GC_LIFETIME_TEMP) {
+            /* uvolni samotný objekt podle kind */
+            gc_free_object_payload(curr);
+
+            if (prev)
+                prev->next = next;
+            else
+                gc_objects = next;
+
+            free(curr);
+        } else {
+            prev = curr;
+        }
+
+        curr = next;
+    }
+}
 
 void gc_free_everything(void)
+{
+    GCObject *curr = gc_objects;
+
+    while (curr) {
+        GCObject *next = curr->next;
+        gc_free_object_payload(curr);
+        free(curr);
+        curr = next;
+    }
+
+    gc_objects = NULL;
+    gc_global_env = NULL;
+}
+
+
+
+
+
+void gc_free_everything000000(void)
 {
     GCObject *curr;
     GCObject *prev;

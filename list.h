@@ -4,6 +4,7 @@
 #include "lisp.h"
 
 List *alloc_list();
+List *alloc_list_persistent();
 void list_append(List *lst, Value *v);
 Value *list_nth(List *lst, int index);
 List *list_copy(List *lst);

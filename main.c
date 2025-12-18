@@ -200,11 +200,10 @@ int main(void) {
         "(set x (- x 5))"
         "(set x (- x 7))";
     */
-    /*
-    char input2[] =
+
+    /*char input2[] =
         "(set x 10)"
-        "(set x (- x 5))"
-        "(set x (* x -7))"; */
+        "(print x)";*/
     /*char input2[] =
         "(set x 10)"
         "(set y 90)"
@@ -235,17 +234,17 @@ int main(void) {
                "  )"
                "  (inc i 1)"
                ")"
-               "(print sum)"; */
+               "(print sum)";
     /*char input2[] =
                 "(set 'i 0)"
                "(while (<= 0 3)"
                "  (if (> i 10) (brk))"
                "  (inc i 1)"
                ")"
-               "(print i)"; */
+               "(print i)";  */
 
 
-     char input2[] = "(set 'arr '( 5 1 7 3 2 6 4 9 8))"
+     char input2[] = "(set 'arr '( 53 105 80 9 8 120 5 39 16 123 18 34 112 38 84 54 96 135 43 17 126 106 28 23 95 12 60 19 10 130 41 68 75 55 119 102 86 110 107 94 30 63 124 108 4 45 71 47 115 49 56 6 104 27 89 100 24 48 15 113 98 93 46 33 61 133 35 58 87 2 117 103 20 97 11 14 131 73 82 57 134 37 129 3 26 114 13 81 7 128 66 70 85 77 99 44 1 122 50 91 72 69 83 22 92 74 21 125 111 88 67 76 42 40 121 62 59 101 132 116 36 29 118 127 31 90 78 25 79 109 51 32 65 64))"
                "(set 'swapped T)"
                "(set 'len (length arr))"
                "(while swapped"
@@ -308,15 +307,14 @@ int main(void) {
         if (!expr) break;
 
         Value *res = evaluate(expr);
+        gc_free_temporaries();
         /*print_value(res);
         printf("\n");*/
     }
-
-
+    /*gc_free_temporaries();*/
     free_tokens(tokens, count);
 
-
-    strcpy(input,"(= 7 9)");
+    /*strcpy(input,"(= 7 9)");
     strcpy(input,"(/= 7 9)");
     strcpy(input,"(< 1 2 3 4 8)");
     strcpy(input,"(> 3 1)");

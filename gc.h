@@ -17,6 +17,7 @@ typedef enum {
 
 /* registrace nove alokovaneho objektu */
 void gc_register(void *ptr, GCKind kind);
+void gc_register_persistent(void *ptr, GCKind kind);
 
 /* zatím jen deklarace – implementaci doděláme v dalších krocích */
 void gc_set_global_env(List *env);
@@ -25,6 +26,6 @@ void gc_shutdown(void);
 
 
 void gc_free_everything(void);
-
+void gc_free_temporaries(void);
 
 #endif
