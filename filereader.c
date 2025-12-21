@@ -4,7 +4,7 @@
 #include <ctype.h>
 #include "filereader.h"
 
-
+int buffer_size = 65536;
 
 char *file_reader(const char *filename) {
     int pos,c ,comment;
@@ -15,7 +15,7 @@ char *file_reader(const char *filename) {
         return NULL;
     }
 
-    buffer = malloc(65536);
+    buffer = malloc(buffer_size);
     if (!buffer) {
         return NULL;
     }
@@ -49,4 +49,8 @@ char *file_reader(const char *filename) {
     buffer[pos] = '\0';
     fclose(f);
     return buffer;
+}
+
+void free_buffer(char *buffer) {
+    free(buffer);
 }

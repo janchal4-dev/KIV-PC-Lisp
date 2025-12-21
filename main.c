@@ -286,14 +286,14 @@ int main(void) {
                     "(print a)"
                    "(set (nth 2 a) 99)"
                    "(print a)";*/
-    char input2[] = "(set 'a '(1 2 3 4 5)) (print a) (set (nth 2 a) 99) (print a)";
+    char input2[] = "(set 'a '(1 2 3 4 5 a)) (print a) (set (nth 2 a) 99) (print a)";
     /*char input2[] = "(+(+ 1 2) 3)";
     /*char input2[] = "(+ NIL 1 )";*/
     /**/
     count = 0;
     char **tokens = tokenize(input2, &count);
 
-    /*
+/*
     printf("Tokenů: %d\n", count);
     for (int i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
