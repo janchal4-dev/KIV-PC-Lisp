@@ -282,16 +282,18 @@ int main(void) {
                "  (inc i 1)"
                ")"
                "(print i)";*/
-    char input2[] = "(set 'a '(1 2 3 4 5))"
+    /*char input2[] = "(set 'a '(1 2 3 4 5))"
                     "(print a)"
                    "(set (nth 2 a) 99)"
-                   "(print a)";
+                   "(print a)";*/
+    char input2[] = "(set 'a '(1 2 3 4 5)) (print a) (set (nth 2 a) 99) (print a)";
     /*char input2[] = "(+(+ 1 2) 3)";
     /*char input2[] = "(+ NIL 1 )";*/
     /**/
     count = 0;
     char **tokens = tokenize(input2, &count);
- /*
+
+    /*
     printf("Tokenů: %d\n", count);
     for (int i = 0; i < count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
@@ -304,8 +306,8 @@ int main(void) {
         if (!expr) break;
 
         Value *res = evaluate(expr);
-        print_value(res);
-        printf("\n");
+        /*print_value(res);
+        printf("\n"); */
         gc_free_temporaries();
     }
     /*gc_free_temporaries();*/
@@ -345,21 +347,34 @@ int main(void) {
     printf("---------------\n");
     print_value(res);
     free_tokens(toks, count);
+    printf("\n---------------\n");
 
     /* --- ČTENÍ ZE SOUBORU --- */
     char *buffer = file_reader("input.txt");
     if (!buffer) {
         printf("Nelze otevřít input.txt\n");
+        free_buffer(buffer);
+        gc_free_everything();
         return 1;
     }
+    pos = 0;
     count = 0;
     tokens = tokenize(buffer, &count);
 
+    free_buffer(buffer);
+
+    /* uvolneni bufferu znaku ze souboru*/
+
+    /*free_buffer(buffer);
+/*
     printf("INPUT:\n%s\n", buffer);
 
-
-    /*printf("\n Tokeny ze souboru\n");
-    printf("%d \n",count);*/
+/*
+    printf("\n Tokeny ze souboru\n");
+    printf("%d \n",count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, toks[i]);
+    }*/
 
 
     while (pos < count) {
@@ -369,11 +384,11 @@ int main(void) {
         print_value(expr);
         printf("\n");*/
         Value *res = evaluate(expr);
-        print_value(res);
-        printf("\n");
+        /*print_value(res);
+        printf("\n");*/
         gc_free_temporaries();
     }
-
+    free_tokens(tokens, count);
 
     gc_free_everything();
 
