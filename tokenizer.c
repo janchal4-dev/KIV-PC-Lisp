@@ -56,9 +56,7 @@ char **tokenize(const char *input, int *count) {
     }
 
     while (input[i] != '\0') {
-        /*c = input[i];*/
-        /* vse na male kvuli case insensitive povinne vlastnosti */
-        c = tolower((unsigned char)input[i]);
+        c = input[i];
 
         /* komentar ==> zakomentovani celeho zbytku radku */
         if (c == ';') {
@@ -98,9 +96,7 @@ char **tokenize(const char *input, int *count) {
             if (buf_i >= 255) {
                 return NULL;
             }
-            /*buffer[buf_i++] = input[i];*/
-            /* vse na male kvuli case insensitive povinne vlastnosti */
-            buffer[buf_i++] = tolower((unsigned char)input[i]);
+            buffer[buf_i++] = input[i];
             i++;
         }
 

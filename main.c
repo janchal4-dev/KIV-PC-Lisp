@@ -286,11 +286,18 @@ int main(void) {
                     "(print a)"
                    "(set (nth 2 a) 99)"
                    "(print a)";*/
-    char input2[] = "(set 'a '(1 2 3 4 5 a)) (print a) (set (nth 2 a) 99) (print a)";
+    char input2[] = "(set 'a '(1 2 3 4 5 a)) (print a) (set (nth 2 a) 99) (print A)";
     /*char input2[] = "(+(+ 1 2) 3)";
     /*char input2[] = "(+ NIL 1 )";*/
     /**/
     count = 0;
+    int a = 0;
+
+    /* prevod vseho na lowercase */
+    while (input2[a] != '\0') {
+        input2[a] = tolower((unsigned char)input2[a]);
+        a++;
+    }
     char **tokens = tokenize(input2, &count);
 
 /*
