@@ -31,8 +31,8 @@ void print_value(Value *v) {
             printf("%d", *(int*)v->data);
             break;
         case TYPE_SYMBOL:
-            printf("%s", (char*)v->data);
-            break;
+             printf("%s", (char*)v->data);
+             break;
         case TYPE_LIST: {
             List *lst = (List*)v->data;
             printf("(");
@@ -67,7 +67,7 @@ void print_value(Value *v) {
 
         default:
             /* Debug – ať hned vidíš co to je za číslo */
-            printf("<unknown type=%d data=%p>", v->type, v->data);
+            /*printf("<unknown type=%d data=%p>", v->type, v->data);*/
             break;
     }
 }
@@ -135,8 +135,15 @@ int interactive_mode() {
                 break;
             }
 
+            /*last_call_was_print = 0;*/
             result = evaluate(expressions);
-            print_value(result);
+
+            /* netisknuti NIL z print */
+            if (!(result->type == TYPE_SYMBOL && strcmp((char*)result->data, "NIL") == 0 && last_call_was_print)) {
+                print_value(result);
+            }
+
+            last_call_was_print = 0;
 
             /* odradkovani */
             if (tokens_count-tokens_pos > 1) {
@@ -152,7 +159,7 @@ int interactive_mode() {
 }
 
 int file_read_mode() {
-    int pos, count;
+    int pos, count, last_call_was_print;
     char input[256];
     char **tokens;
     Value *expr;

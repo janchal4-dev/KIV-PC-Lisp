@@ -1013,7 +1013,7 @@ Value* builtin_print(List *args) {
 
     /* vytiskne */
     print_value_rec(v);
-    printf("\n");
+    /*printf("\n"); */
 
     /* jinak vrati NIL */
     return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
