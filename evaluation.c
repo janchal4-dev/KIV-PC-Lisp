@@ -92,7 +92,7 @@ Value* evaluate(Value *value)
     }
 
     /* list (nevyhodnocuje argumenty) */
-    if (!strcmp(op, "list")) {
+    /*if (!strcmp(op, "list")) {
         List *new = alloc_list();
         if (!new)
             return alloc_value(TYPE_ERROR, "list: out of memory");
@@ -103,7 +103,7 @@ Value* evaluate(Value *value)
         }
 
         return alloc_value(TYPE_LIST, new);
-    }
+    }*/
 
     /* if */
     if (!strcmp(op, "if")) {

@@ -715,6 +715,9 @@ Value *builtin_quote_copy(Value *v) {
 /*
  list
  */
+
+
+
 Value* builtin_list(List *args) {
     /* vytvoreni noveho seznamu z argumentu*/
     List *new_list;

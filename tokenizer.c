@@ -34,7 +34,7 @@ static int brackets_validation(const char *input) {
 
 
 char **tokenize(const char *input, int *count) {
-    char **tokens = malloc(256 * sizeof(char*));
+    char **tokens;
     char buffer[256];
     int buf_i;
     int tok_i;
@@ -54,6 +54,8 @@ char **tokenize(const char *input, int *count) {
     if (!brackets_validation(input)) {
         return NULL;
     }
+
+    tokens = malloc(256 * sizeof(char*));
 
     while (input[i] != '\0') {
         c = input[i];
