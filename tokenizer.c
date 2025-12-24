@@ -104,6 +104,13 @@ char **tokenize(const char *input, int *count) {
 
         buffer[buf_i] = '\0';
 
+        /* ===== LOWERCASE KROME T a NIL ===== */
+        if (strcmp(buffer, "T") != 0 && strcmp(buffer, "NIL") != 0) {
+            for (int j = 0; buffer[j]; j++) {
+                buffer[j] = tolower((unsigned char)buffer[j]);
+            }
+        }
+
         tokens[tok_i] = malloc(strlen(buffer) + 1);
         strcpy(tokens[tok_i], buffer);
         tok_i++;

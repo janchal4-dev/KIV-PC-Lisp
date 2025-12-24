@@ -109,10 +109,10 @@ int interactive_mode() {
 
         input[strcspn(input, "\n")] = '\0';
 
-        /* prevod vseho na lowercase */
+        /* prevod vseho na uppercase */
         i = 0;
         while (input[i] != '\0') {
-            input[i] = tolower((unsigned char)input[i]);
+            input[i] = toupper((unsigned char)input[i]);
             i++;
         }
 
@@ -158,12 +158,11 @@ int interactive_mode() {
     }
 }
 
-int file_read_mode() {
-    int pos, count, last_call_was_print;
-    char input[256];
+int file_read_mode(int v_mode) {
+    int pos, count, last_call_was_print, i;
     char **tokens;
-    Value *expr;
-    Value *res;
+    Value *expressions;
+    Value *result;
 
 
     env_init();
@@ -176,10 +175,24 @@ int file_read_mode() {
         gc_free_everything();
         return 1;
     }
+
+    /* prevod vseho na lowercase */
+    /*i = 0;
+    while (buffer[i] != '\0') {
+        buffer[i] = tolower((unsigned char)buffer[i]);
+        i++;
+    }*/
+
     pos = 0;
     count = 0;
     tokens = tokenize(buffer, &count);
 
+    /*printf("\n Tokeny ze souboru\n");
+    printf("%d \n",count);
+    for (int i = 0; i < count; i++) {
+        printf("tokens[%d] = %s\n", i, tokens[i]);
+    }
+*/
     free_buffer(buffer);
 
     while (pos < count) {
@@ -189,8 +202,8 @@ int file_read_mode() {
         print_value(expr);
         printf("\n");*/
         Value *res = evaluate(expr);
-        /*print_value(res);
-        printf("\n");*/
+        print_value(res);
+        printf("\n");
         gc_free_temporaries();
     }
     free_tokens(tokens, count);
@@ -201,7 +214,9 @@ int file_read_mode() {
 
 int main(void) {
 
-    interactive_mode();
+    /*interactive_mode();*/
+
+    file_read_mode(1);
 
     gc_free_everything();
 

@@ -2,12 +2,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+
 #include "filereader.h"
 
 int buffer_size = 65536;
 
 char *file_reader(const char *filename) {
-    int pos,c ,comment;
+    int pos,c ,comment,i;
     FILE *f;
     char *buffer;
     f = fopen(filename, "r");
@@ -43,11 +44,14 @@ char *file_reader(const char *filename) {
             continue;
         }
 
-        buffer[pos++] = (char)c;
+        /*buffer[pos++] = (char)c;*/
+        /* prevod vseho na uppercase */
+        buffer[pos++] = toupper((char)c);
     }
 
     buffer[pos] = '\0';
     fclose(f);
+
     return buffer;
 }
 

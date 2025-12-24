@@ -118,7 +118,7 @@ Value* evaluate(Value *value)
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing true branch");
 
-        if (cond->type == TYPE_SYMBOL && !strcmp(cond->data, "T"))
+        if (cond->type == TYPE_SYMBOL && !strcmp(cond->data, "T")) /* nahradilo T - case insensitive*/
             return evaluate(arg->value);
 
         arg = arg->next_node;
