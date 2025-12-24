@@ -1,0 +1,19 @@
+CC = gcc
+CFLAGS = -std=c89 -Wall -Wextra -pedantic
+TARGET = lisp.exe
+
+SRC = main.c environment.c evaluation.c gc.c filereader.c \
+      functions.c lisp.c list.c parser.c tokenizer.c
+
+OBJ = $(SRC:.c=.o)
+
+all: $(TARGET)
+
+$(TARGET): $(OBJ)
+	$(CC) $(CFLAGS) -o $(TARGET) $(OBJ)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	del /Q $(OBJ) $(TARGET)

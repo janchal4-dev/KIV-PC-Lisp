@@ -98,7 +98,7 @@ int interactive_mode() {
         }
 
         /* ukonceni */
-        if (strcmp(input, "(quit)") == 0) {
+        if (strcmp(input, "(QUIT)") == 0) {
             printf("Bye.");
             break;
         }
@@ -107,6 +107,12 @@ int interactive_mode() {
         tokens_pos = 0;
         tokens_count = 0;
         tokens = tokenize(input, &tokens_count);
+
+        /* test tokenizace */
+        if (!tokens) {
+            return  1;
+
+        }
 
 
         while (tokens_pos < tokens_count) {
@@ -179,7 +185,7 @@ int file_read_mode(int v_mode) {
         /*printf("EXPR: ");
         print_value(expr);
         printf("\n");*/
-        last_call_was_print = 0;
+        /*last_call_was_print = 0;*/
         result = evaluate(expressions);
 
         printed= 0;

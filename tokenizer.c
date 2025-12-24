@@ -45,10 +45,6 @@ char **tokenize(const char *input, int *count) {
     tok_i = 0;
     i = 0;
 
-    /* kontrola pameti */
-    if (!tokens) {
-        return NULL;
-    }
     /* printf("kontrola\n"); */
     /* kontrola spravneho uzavreni do zavorek*/
     if (!brackets_validation(input)) {
@@ -56,6 +52,11 @@ char **tokenize(const char *input, int *count) {
     }
 
     tokens = malloc(256 * sizeof(char*));
+
+    /* kontrola pameti */
+    if (!tokens) {
+        return NULL;
+    }
 
     while (input[i] != '\0') {
         c = input[i];
