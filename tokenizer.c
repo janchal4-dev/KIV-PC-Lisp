@@ -38,7 +38,7 @@ char **tokenize(const char *input, int *count) {
     char buffer[256];
     int buf_i;
     int tok_i;
-    int i;
+    int i,j;
     char c;
 
     buf_i = 0;
@@ -104,9 +104,9 @@ char **tokenize(const char *input, int *count) {
 
         buffer[buf_i] = '\0';
 
-        /* ===== LOWERCASE KROME T a NIL ===== */
+        /* vse na lowercase krome T a NIL */
         if (strcmp(buffer, "T") != 0 && strcmp(buffer, "NIL") != 0) {
-            for (int j = 0; buffer[j]; j++) {
+            for (j = 0; buffer[j]; j++) {
                 buffer[j] = tolower((unsigned char)buffer[j]);
             }
         }

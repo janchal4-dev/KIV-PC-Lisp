@@ -16,9 +16,6 @@
 /* navratova hodnota */
 int return_value = 0;
 
-void print_value(Value *v);
-void print_list(List *lst);
-
 void print_value(Value *v) {
     Node *n;
     int first;
@@ -66,27 +63,11 @@ void print_value(Value *v) {
             break;
 
         default:
-            /* Debug – ať hned vidíš co to je za číslo */
-            /*printf("<unknown type=%d data=%p>", v->type, v->data);*/
+            /*printf("<unknown type=%d data=%p>", v->type, v->data); */
             break;
     }
 }
 
-
-void print_list(List *lst) {
-    Node *curr;
-    printf("(");
-    curr = lst->first_node;
-
-    while (curr) {
-        print_value(curr->value);
-        if (curr->next_node)
-            printf(" ");
-        curr = curr->next_node;
-    }
-
-    printf(")");
-}
 
 int interactive_mode() {
     int tokens_pos, tokens_count, line_number, i;
@@ -159,7 +140,7 @@ int interactive_mode() {
 }
 
 int file_read_mode(int v_mode) {
-    int pos, count, last_call_was_print, i;
+    int tokens_pos, tokens_count, printed;
     char **tokens;
     Value *expressions;
     Value *result;
@@ -167,7 +148,7 @@ int file_read_mode(int v_mode) {
 
     env_init();
 
-    /* --- ČTENÍ ZE SOUBORU --- */
+    /* cteni ze souboru */
     char *buffer = file_reader("input.txt");
     if (!buffer) {
         printf("Nelze otevřít input.txt\n");
@@ -176,37 +157,52 @@ int file_read_mode(int v_mode) {
         return 1;
     }
 
-    /* prevod vseho na lowercase */
-    /*i = 0;
-    while (buffer[i] != '\0') {
-        buffer[i] = tolower((unsigned char)buffer[i]);
-        i++;
-    }*/
 
-    pos = 0;
-    count = 0;
-    tokens = tokenize(buffer, &count);
+    tokens_pos = 0;
+    tokens_count = 0;
+    tokens = tokenize(buffer, &tokens_count);
 
-    /*printf("\n Tokeny ze souboru\n");
-    printf("%d \n",count);
-    for (int i = 0; i < count; i++) {
+/*
+    printf("\n Tokeny ze souboru\n");
+    printf("%d \n",tokens_count);
+    for (int i = 0; i < tokens_count; i++) {
         printf("tokens[%d] = %s\n", i, tokens[i]);
     }
-*/
+    */
+
     free_buffer(buffer);
 
-    while (pos < count) {
-        Value *expr = parse_tokens(tokens, &pos, count);
-        if (!expr) break;
+    while (tokens_pos < tokens_count) {
+        expressions = parse_tokens(tokens, &tokens_pos, tokens_count);
+        if (!expressions)
+            break;
         /*printf("EXPR: ");
         print_value(expr);
         printf("\n");*/
-        Value *res = evaluate(expr);
-        print_value(res);
-        printf("\n");
+        last_call_was_print = 0;
+        result = evaluate(expressions);
+
+        printed= 0;
+
+        /* chyba se tiskne vzdy */
+        if (result->type == TYPE_ERROR) {
+            print_value(result);
+            printed= 1;
+        }
+        /* netisknuti NIL z print */
+        else if (v_mode) {
+            if (!(result->type == TYPE_SYMBOL && strcmp((char*)result->data, "NIL") == 0 && last_call_was_print)) {
+                print_value(result);
+                printed = 1;
+            }
+        }
+        /* odradkovani */
+        if (printed || last_call_was_print) {
+            printf("\n");
+        }
         gc_free_temporaries();
     }
-    free_tokens(tokens, count);
+    free_tokens(tokens, tokens_count);
 }
 
 
