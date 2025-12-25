@@ -56,7 +56,7 @@ int *allocate_integer(int n)
 
     *p = n;
 
-    /* ZAREGISTRUJEME I INTEGER */
+    /* zaregistrujeme i int */
     gc_register(p, GC_KIND_INT);
 
     return p;
@@ -73,7 +73,7 @@ int *allocate_integer_persistent(int n)
 
     *p = n;
 
-    /* ZAREGISTRUJEME I INTEGER */
+    /* zaregistrujeme i int */
     gc_register_persistent(p, GC_KIND_INT);
 
     return p;

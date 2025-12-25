@@ -11,13 +11,13 @@ typedef struct {
 
 extern List *global_env;
 
-/* Inicializace prostredi */
+/* inicializace prostredi */
 void env_init();
 
-/* Nalezeni hodnoty promenne */
+/* nalezeni hodnoty promenne */
 Value* env_seeker(char *name);
 
-/* Nastaveni / prepsani hodnoty promenne */
+/* nastaveni / prepsani hodnoty promenne */
 void env_set(char *name, Value *val);
 
 

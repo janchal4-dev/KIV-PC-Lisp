@@ -11,7 +11,7 @@ typedef enum {
 } GCLifetime;
 
 
-/* záznam o jednom sledovaném objektu - dát do .h nakonec*/
+/* zaznam o jednom objektu - dát do .h nakonec*/
 typedef struct GCObject {
     void *ptr;
     int kind;
@@ -21,11 +21,9 @@ typedef struct GCObject {
 } GCObject;
 
 
-/* jednosměrný seznam všech registrovaných objektů */
+/* spojovy seznam registrovanych objektu */
 static GCObject *gc_objects = NULL;
 
-/* případně si uložíme ukazatel na globální environment
-   (zatím nepoužito, využijeme později v mark fázi) */
 static List *gc_global_env = NULL;
 
 void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
@@ -37,9 +35,8 @@ void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
     }
 
     obj = (GCObject *)malloc(sizeof(GCObject));
+    /* dosla pamet*/
     if (obj == NULL) {
-        /* když dojde paměť v GC metadatech, program už stejně moc nepřežije;
-           zatím jen tichý fail */
         return;
     }
 
@@ -47,7 +44,7 @@ void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
     obj->kind = (int)kind;
     /*obj->marked = 0; */
     obj->lifetime = lifetime;
-    /* vložíme na začátek seznamu */
+    /* vlozeni na zacatek seznamu */
     obj->next = gc_objects;
     gc_objects = obj;
 }
@@ -68,13 +65,13 @@ void gc_set_global_env(List *env)
 }
 
 /* Zatím prázdné – doděláme v dalších krocích */
-void gc_collect(Value *root)
+void gc_collect00(Value *root)
 {
     (void)root;
     /* TODO: implementace mark-and-sweep v dalších krocích */
 }
 
-void gc_shutdown(void)
+void gc_shutdown00(void)
 {
     GCObject *obj;
     GCObject *next;
@@ -187,7 +184,7 @@ void gc_free_everything000000(void)
     Function_wrapper *fw;
     int *ip;
 
-    /* 1. průchod – uvolníme NODE, BINDING, FUNCWRAP */
+    /* 1. pruchod – uvolneni NODE, BINDING, FUNCWRAP */
     prev = NULL;
     curr = gc_objects;
     while (curr != NULL) {
@@ -232,7 +229,7 @@ void gc_free_everything000000(void)
         curr = next;
     }
 
-    /* 2. průchod – uvolníme VALUE */
+    /* 2. przchod – uvolneni VALUE */
     prev = NULL;
     curr = gc_objects;
     while (curr != NULL) {
@@ -263,7 +260,7 @@ void gc_free_everything000000(void)
         curr = next;
     }
 
-    /* 3. průchod – uvolníme LIST */
+    /* 3. pruchod – uvolneni LIST */
     prev = NULL;
     curr = gc_objects;
     while (curr != NULL) {
@@ -272,7 +269,7 @@ void gc_free_everything000000(void)
         if (curr->kind == GC_KIND_LIST) {
             lst = (List *)curr->ptr;
             if (lst != NULL) {
-                /* Nodes už jsou pryč (1. průchod) */
+                /* Nodes uz pryc z prvniho pruchodu */
                 free(lst);
             }
 
@@ -289,7 +286,7 @@ void gc_free_everything000000(void)
         curr = next;
     }
 
-    /* 4. průchod – uvolníme INT */
+    /* 4. pruchod – uvolneni INT */
     prev = NULL;
     curr = gc_objects;
     while (curr != NULL) {

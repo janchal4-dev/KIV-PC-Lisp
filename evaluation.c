@@ -12,7 +12,7 @@
 int last_call_was_print = 0;
 
 
-/* Pomocné: je to numerický operátor? (tam zakážeme NIL operand) */
+/* ciselne operatory */
 static int is_numeric_operator(const char *op) {
     return (strcmp(op, "+")  == 0) ||
            (strcmp(op, "-")  == 0) ||
@@ -28,7 +28,7 @@ static int is_numeric_operator(const char *op) {
            (strcmp(op, "min")== 0);
 }
 
-/* Pomocné: NIL jako operand není číslo */
+/* naopak NIL */
 static int is_nil(Value *v) {
     return v && v->type == TYPE_SYMBOL && v->data && strcmp((char*)v->data, "NIL") == 0;
 }
@@ -41,11 +41,11 @@ Value* evaluate(Value *value)
     Value *fn_val;
     Function_wrapper *wrap;
 
-    /* ---------- NULL ---------- */
+    /*null */
     if (!value)
         return alloc_value(TYPE_ERROR, "Invalid expression");
 
-    /* ---------- ATOMY ---------- */
+    /* atomy */
 
     if (value->type == TYPE_INTEGER)
         return value;
@@ -59,7 +59,7 @@ Value* evaluate(Value *value)
         return env_seeker(name); /* musí vrátit TYPE_ERROR pokud neexistuje */
     }
 
-    /* ---------- LIST ---------- */
+    /* list */
 
     if (value->type != TYPE_LIST)
         return alloc_value(TYPE_ERROR, "Invalid expression");
@@ -71,7 +71,7 @@ Value* evaluate(Value *value)
         /*return alloc_value(TYPE_ERROR, "Empty list");*/
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
     }
-    /* ---------- OPERATOR ---------- */
+    /* operator */
 
     if (!first->value || first->value->type != TYPE_SYMBOL) {
         return alloc_value(TYPE_ERROR, "First element is neither an operator nor a function");
@@ -82,7 +82,7 @@ Value* evaluate(Value *value)
 
     arg = first->next_node;
 
-    /* ---------- SPECIAL FORMS ---------- */
+    /* specialni funkce */
 
     /* quote */
     if (!strcmp(op, "quote")) {
@@ -192,7 +192,7 @@ Value* evaluate(Value *value)
         return wrap->func(args);
     }
 
-    /* ---------- NORMAL FUNCTION CALL ---------- */
+    /* normalni funkce */
 
     fn_val = env_seeker(op);
     if (!fn_val || fn_val->type != TYPE_FUNCTION || !fn_val->data)

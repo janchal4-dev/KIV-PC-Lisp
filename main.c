@@ -13,15 +13,17 @@
 #include "functions.h"
 #include "gc.h"
 
-/* navratova hodnota */
-int return_value = 0;
+/* navratova hodnota - vychoze 0 */
+int return_value = ERR_NO_ERROR;
+
 
 void print_value(Value *v) {
     Node *n;
     int first;
     /*if (!v) { printf("NULL"); return; }*/
-    if (!v)
+    if (!v) {
         return;
+    }
 
     switch (v->type) {
         case TYPE_INTEGER:
@@ -70,7 +72,7 @@ void print_value(Value *v) {
 
 
 int interactive_mode() {
-    int tokens_pos, tokens_count, line_number, i;
+    int tokens_pos, tokens_count, line_number, i, tokens_error;
     char input[256];
     char **tokens;
     Value *expressions;
@@ -78,6 +80,10 @@ int interactive_mode() {
 
     env_init();
     line_number = 1;
+    tokens_error = ERR_NO_ERROR;
+
+
+
     while (1) {
         /* cteni uzivatelskeho vstupu */
         if (line_number == 1)
@@ -106,12 +112,14 @@ int interactive_mode() {
         /* zpracovani */
         tokens_pos = 0;
         tokens_count = 0;
-        tokens = tokenize(input, &tokens_count);
+        tokens = tokenize(input, &tokens_count, &tokens_error);
 
         /* test tokenizace */
         if (!tokens) {
-            return  1;
-
+            if (tokens_error == ERR_OUT_OF_MEMORY) {
+                return tokens_error;
+            }
+            return  ERR_INVALID_INPUT_FILE;
         }
 
 
@@ -140,33 +148,43 @@ int interactive_mode() {
 
             gc_free_temporaries();
         }
-        free_tokens(tokens, tokens_pos);
+        free_tokens(tokens, tokens_count);
         line_number++;
     }
+    return ERR_NO_ERROR;
 }
 
-int file_read_mode(int v_mode) {
-    int tokens_pos, tokens_count, printed;
+int file_read_mode(char *filename ,int v_mode) {
+    int tokens_pos, tokens_count, printed, tokens_error;
     char **tokens;
     Value *expressions;
     Value *result;
 
 
     env_init();
+    tokens_error = ERR_NO_ERROR;
 
     /* cteni ze souboru */
-    char *buffer = file_reader("input.txt");
+    char *buffer = file_reader(filename);
     if (!buffer) {
-        printf("Nelze otevřít input.txt\n");
+        printf("Nelze otevřít %s\n",filename);
         free_buffer(buffer);
         gc_free_everything();
-        return 1;
+        return ERR_INVALID_INPUT_FILE;
     }
 
 
     tokens_pos = 0;
     tokens_count = 0;
-    tokens = tokenize(buffer, &tokens_count);
+    tokens = tokenize(buffer, &tokens_count, &tokens_error);
+
+    /* test tokenizace */
+    if (!tokens) {
+        if (tokens_error == ERR_OUT_OF_MEMORY) {
+            return tokens_error;
+        }
+        return  ERR_INVALID_INPUT_FILE;
+    }
 
 /*
     printf("\n Tokeny ze souboru\n");
@@ -180,8 +198,11 @@ int file_read_mode(int v_mode) {
 
     while (tokens_pos < tokens_count) {
         expressions = parse_tokens(tokens, &tokens_pos, tokens_count);
-        if (!expressions)
-            break;
+        if (!expressions) {
+            /*break;   */
+            free_tokens(tokens, tokens_count);
+            return ERR_SYNTAX_ERROR;
+        }
         /*printf("EXPR: ");
         print_value(expr);
         printf("\n");*/
@@ -194,6 +215,9 @@ int file_read_mode(int v_mode) {
         if (result->type == TYPE_ERROR) {
             print_value(result);
             printed= 1;
+            printf("\n");
+            free_tokens(tokens, tokens_count);
+            return ERR_SYNTAX_ERROR;
         }
         /* netisknuti NIL z print */
         else if (v_mode) {
@@ -209,16 +233,48 @@ int file_read_mode(int v_mode) {
         gc_free_temporaries();
     }
     free_tokens(tokens, tokens_count);
+    return ERR_NO_ERROR;
 }
 
 
 
 
-int main(void) {
+int main(int argc, char *argv[]) {
 
-    /*interactive_mode();*/
+    int v_mode, i;
+    char *input_file;
 
-    file_read_mode(1);
+    input_file = NULL;
+    v_mode = 0;
+
+    /* zpracovani argumentu */
+    for (i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-v") == 0) {
+            v_mode = 1;
+        } else {
+            input_file = argv[i];
+        }
+    }
+
+    /* chyba: -v bez souboru */
+    if (v_mode && !input_file) {
+        printf("Error: -v requires input file\n");
+        return ERR_INVALID_INPUT_FILE;
+    }
+
+    if (return_value != ERR_NO_ERROR) {
+        return return_value;
+    }
+
+    /* interaktivni rezim */
+    if (!input_file) {
+        return_value = interactive_mode();
+    }
+    /* souborovy rezim */
+    else {
+        return_value = file_read_mode(input_file, v_mode);
+    }
+
 
     gc_free_everything();
 

@@ -4,6 +4,8 @@
 #include <ctype.h>
 #include "tokenizer.h"
 
+#include "lisp.h"
+
 /* kontrola paru zavorek */
 static int brackets_validation(const char *input) {
     int level, i;
@@ -33,7 +35,7 @@ static int brackets_validation(const char *input) {
 }
 
 
-char **tokenize(const char *input, int *count) {
+char **tokenize(const char *input, int *count, int *error) {
     char **tokens;
     char buffer[256];
     int buf_i;
@@ -55,6 +57,7 @@ char **tokenize(const char *input, int *count) {
 
     /* kontrola pameti */
     if (!tokens) {
+        *error = ERR_OUT_OF_MEMORY;
         return NULL;
     }
 
@@ -81,6 +84,7 @@ char **tokenize(const char *input, int *count) {
             /*printf("kontrola |%c| \n", c); */
             /* kontrola pameti */
             if (!tokens[tok_i]) {
+                *error = ERR_OUT_OF_MEMORY;
                 return NULL;
             }
             tokens[tok_i][0] = c;
@@ -97,6 +101,7 @@ char **tokenize(const char *input, int *count) {
         {
             /* kontrola velikosti */
             if (buf_i >= 255) {
+                *error = ERR_OUT_OF_MEMORY;
                 return NULL;
             }
             buffer[buf_i++] = input[i];

@@ -1,6 +1,13 @@
 #ifndef LISP_H
 #define LISP_H
 
+#define ERR_NO_ERROR              0
+#define ERR_INVALID_INPUT_FILE    1
+#define ERR_SYNTAX_ERROR          2
+#define ERR_FILE_ACCESS_FAILURE   3
+#define ERR_OUT_OF_MEMORY         4
+
+
 #include <string.h>
 
 typedef enum {
@@ -46,7 +53,7 @@ typedef struct {
     BuiltinFn func;
 } Function_wrapper;
 
-/* !!!!!!!!!!!!!!!  tohle vsechno musí nutně z .h to by mi Exstein zabil */
+/* !!!!!!!!!!!!!!!  tohle vsechno musí nutně z .h to by mi Ekstein zabil */
 /* kopirovac stringu do nove alokovane pameti*/
 static char *my_strdup(const char *s) {
     size_t len = strlen(s) + 1;
