@@ -33,6 +33,11 @@ static int is_nil(Value *v) {
     return v && v->type == TYPE_SYMBOL && v->data && strcmp((char*)v->data, "NIL") == 0;
 }
 
+static int is_true(Value *v) {
+    return !(v->type == TYPE_SYMBOL && !strcmp(v->data, "NIL"));
+}
+
+
 Value* evaluate(Value *value)
 {
     List *lst, *args;
@@ -106,7 +111,7 @@ Value* evaluate(Value *value)
     }*/
 
     /* if */
-    if (!strcmp(op, "if")) {
+    /*if (!strcmp(op, "if")) {
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing condition");
 
@@ -118,7 +123,7 @@ Value* evaluate(Value *value)
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing true branch");
 
-        if (cond->type == TYPE_SYMBOL && !strcmp(cond->data, "T")) /* nahradilo T - case insensitive*/
+        if (cond->type == TYPE_SYMBOL && !strcmp(cond->data, "T"))
             return evaluate(arg->value);
 
         arg = arg->next_node;
@@ -126,7 +131,42 @@ Value* evaluate(Value *value)
             return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
         return evaluate(arg->value);
+    }*/
+    if (!strcmp(op, "if")) {
+        /* musí mít aspoň 2 argumenty */
+        if (!arg)
+            return alloc_value(TYPE_ERROR, "if: missing condition");
+
+        Value *cond = evaluate(arg->value);
+        if (cond->type == TYPE_ERROR)
+            return cond;
+
+        arg = arg->next_node;
+        if (!arg)
+            return alloc_value(TYPE_ERROR, "if: missing true branch");
+
+        Value *then_expr = arg->value;
+        arg = arg->next_node;
+
+        /* bez else větve */
+        if (!arg) {
+            if (is_true(cond))
+                return evaluate(then_expr);
+            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+        }
+
+        Value *else_expr = arg->value;
+
+        /* víc než 3 argumenty = syntaktická chyba */
+        if (arg->next_node)
+            return alloc_value(TYPE_ERROR, "if: too many arguments");
+
+        if (is_true(cond))
+            return evaluate(then_expr);
+        else
+            return evaluate(else_expr);
     }
+
 
     /* while */
     if (!strcmp(op, "while")) {

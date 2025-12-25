@@ -192,6 +192,10 @@ Value* builtin_inc(List *args) {
     if (args->len > 2) {
         return alloc_value(TYPE_ERROR, "Inc: too many arguments");
     }
+    /*
+    if (args->len < 2) {
+        return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
+    } */
 
     n = args->first_node;
     name = n->value;
@@ -248,6 +252,11 @@ Value* builtin_dec(List *args) {
     if (args->len > 2) {
         return alloc_value(TYPE_ERROR, "Dec: too many arguments");
     }
+
+/*
+    if (args->len < 2) {
+        return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
+    }*/
 
     n = args->first_node;
     name = n->value;
@@ -852,8 +861,11 @@ Value* builtin_nth(List *args) {
 
     index = *(int*)v->data;
 
-    if (index < 0)
-        return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    /*!!!!!!!NEVÍM ZDA MÁ MÍNUS UDĚLAT ERROR NEBO NIL - dle internetu asi error !!!!!!*/
+    if (index < 0) {
+        /* return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));*/
+        return alloc_value(TYPE_ERROR, my_strdup("Error (nth): index must be >= 0"));
+    }
     /* kdyz to splnilo podminky - vyhledame index_finder*/
     /* druhy argument = list */
     n = n->next_node;

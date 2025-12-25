@@ -48,8 +48,9 @@ void print_value(Value *v) {
         }
         case TYPE_ERROR:
             /* v->data je zpravidla char* */
-            printf("Error: %s", v->data ? (char*)v->data : "<no message>");
+            /*printf("Error: %s", v->data ? (char*)v->data : "<no message>"); */
             return_value = 2;
+            fprintf(stderr, "Error: %s",v->data ? (char*)v->data : "<no message>");
             break;
 
         case TYPE_FUNCTION:
@@ -130,6 +131,13 @@ int interactive_mode() {
             /*last_call_was_print = 0;*/
             result = evaluate(expressions);
 
+            if (result->type == TYPE_ERROR) {
+                print_value(result);
+                fprintf(stderr, "\n");
+                gc_free_temporaries();
+                return return_value;
+            }
+
             /* netisknuti NIL z print */
             if (!(result->type == TYPE_SYMBOL && strcmp((char*)result->data, "NIL") == 0 && last_call_was_print)) {
                 print_value(result);
@@ -143,10 +151,10 @@ int interactive_mode() {
             }
 
             /* ukonceni v pripade vypsani chyby */
-            if (return_value != ERR_NO_ERROR) {
+            /*if (return_value != ERR_NO_ERROR) {
                 free_tokens(tokens, tokens_count);
                 return return_value;
-            }
+            }*/
 
             gc_free_temporaries();
         }
@@ -209,6 +217,13 @@ int file_read_mode(char *filename ,int v_mode) {
         /*last_call_was_print = 0;*/
         result = evaluate(expressions);
 
+        if (result->type == TYPE_ERROR) {
+            print_value(result);
+            fprintf(stderr, "\n");
+            free_tokens(tokens, tokens_count);
+            return ERR_SYNTAX_ERROR;
+        }
+
         printed= 0;
 
         /* chyba se tiskne vzdy */
@@ -232,10 +247,11 @@ int file_read_mode(char *filename ,int v_mode) {
         }
 
         /* ukonceni v pripade vypsani chyby */
-        if (return_value != ERR_NO_ERROR) {
+        /*if (return_value != ERR_NO_ERROR) {
             free_tokens(tokens, tokens_count);
             return return_value;
-        }
+        }*/
+
 
         gc_free_temporaries();
     }
@@ -265,7 +281,7 @@ int main(int argc, char *argv[]) {
 
     /* chyba: -v bez souboru */
     if (v_mode && !input_file) {
-        printf("Error: -v requires input file\n");
+        fprintf(stderr,"Error: -v requires input file\n");
         return ERR_INVALID_INPUT_FILE;
     }
 
