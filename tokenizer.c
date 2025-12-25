@@ -50,6 +50,7 @@ char **tokenize(const char *input, int *count, int *error) {
     /* printf("kontrola\n"); */
     /* kontrola spravneho uzavreni do zavorek*/
     if (!brackets_validation(input)) {
+        *error = ERR_SYNTAX_ERROR;
         return NULL;
     }
 

@@ -32,16 +32,23 @@ static Value* sum_mul_base(List *args, int sum_choice) {
 
     n = args->first_node;
 
+    /* overeni ze pracujeme s integerem*/
+    /* kontrola argumentu */
+    if (args->len < 1) {
+        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
+
+    /* prvni musi byt integer */
+    if (n->value->type != TYPE_INTEGER) {
+        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        return alloc_value(TYPE_ERROR, my_strdup(msg));
+    }
+
     while (n) {
         v = n->value;
 
         /* overeni ze pracujeme s integerem*/
-        /* kontrola argumentu */
-        if (args->len < 1) {
-            snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
-            return alloc_value(TYPE_ERROR, my_strdup(msg));
-        }
-
         /* prvni musi byt integer */
         if (n->value->type != TYPE_INTEGER) {
             snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
@@ -136,6 +143,10 @@ static Value* sub_dev_base(List *args, int sub_choice) {
         }
         /* jinak deleni */
         else {
+            /* osetreni deleni 0 */
+            if (*(int*)v->data == 0) {
+                return alloc_value(TYPE_ERROR, "Error (/): division by zero");
+            }
             result /= *(int*)v->data;
         }
 
@@ -176,6 +187,11 @@ Value* builtin_inc(List *args) {
 
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Inc: missing variable name");
+
+    /* vice nez 2 argumenty -> syntakticka chyba */
+    if (args->len > 2) {
+        return alloc_value(TYPE_ERROR, "Inc: too many arguments");
+    }
 
     n = args->first_node;
     name = n->value;
@@ -227,6 +243,11 @@ Value* builtin_dec(List *args) {
 
     if (args->len == 0)
         return alloc_value(TYPE_ERROR, "Dec: missing variable name");
+
+    /* vice nez 2 argumenty -> syntakticka chyba */
+    if (args->len > 2) {
+        return alloc_value(TYPE_ERROR, "Dec: too many arguments");
+    }
 
     n = args->first_node;
     name = n->value;

@@ -116,10 +116,7 @@ int interactive_mode() {
 
         /* test tokenizace */
         if (!tokens) {
-            if (tokens_error == ERR_OUT_OF_MEMORY) {
-                return tokens_error;
-            }
-            return  ERR_INVALID_INPUT_FILE;
+            return tokens_error;
         }
 
 
@@ -145,6 +142,11 @@ int interactive_mode() {
                 printf("\n");
             }
 
+            /* ukonceni v pripade vypsani chyby */
+            if (return_value != ERR_NO_ERROR) {
+                free_tokens(tokens, tokens_count);
+                return return_value;
+            }
 
             gc_free_temporaries();
         }
@@ -180,10 +182,8 @@ int file_read_mode(char *filename ,int v_mode) {
 
     /* test tokenizace */
     if (!tokens) {
-        if (tokens_error == ERR_OUT_OF_MEMORY) {
-            return tokens_error;
-        }
-        return  ERR_INVALID_INPUT_FILE;
+        free_buffer(buffer);
+        return tokens_error;
     }
 
 /*
@@ -230,6 +230,13 @@ int file_read_mode(char *filename ,int v_mode) {
         if (printed || last_call_was_print) {
             printf("\n");
         }
+
+        /* ukonceni v pripade vypsani chyby */
+        if (return_value != ERR_NO_ERROR) {
+            free_tokens(tokens, tokens_count);
+            return return_value;
+        }
+
         gc_free_temporaries();
     }
     free_tokens(tokens, tokens_count);
@@ -263,6 +270,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (return_value != ERR_NO_ERROR) {
+        gc_free_everything();
         return return_value;
     }
 
