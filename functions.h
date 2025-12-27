@@ -52,4 +52,8 @@ Value* builtin_brk(List *args);
 Value* builtin_while(List *args);
 /* vypis hodnot */
 Value* builtin_print(List *args);
+
+/* verbose mod - zaply */
+extern int v_mode_on;
 #endif
+

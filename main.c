@@ -16,7 +16,6 @@
 /* navratova hodnota - vychoze 0 */
 int return_value = ERR_NO_ERROR;
 
-
 void print_value(Value *v) {
     Node *n;
     int first;
@@ -177,7 +176,7 @@ int file_read_mode(char *filename ,int v_mode) {
     /* cteni ze souboru */
     char *buffer = file_reader(filename);
     if (!buffer) {
-        printf("Nelze otevřít %s\n",filename);
+        printf("Cannot open %s\n",filename);
         free_buffer(buffer);
         gc_free_everything();
         return ERR_INVALID_INPUT_FILE;
@@ -274,6 +273,7 @@ int main(int argc, char *argv[]) {
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "-v") == 0) {
             v_mode = 1;
+            v_mode_on = 0;
         } else {
             input_file = argv[i];
         }
@@ -298,7 +298,7 @@ int main(int argc, char *argv[]) {
     else {
         return_value = file_read_mode(input_file, v_mode);
     }
-
+    /*printf("%d",return_value);*/
 
     gc_free_everything();
 

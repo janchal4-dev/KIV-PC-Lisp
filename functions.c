@@ -9,6 +9,67 @@
 #include "environment.h"
 #include "evaluation.h"
 
+
+int v_mode_on = 0;
+
+/* rerseni problemu s vypisem ve whilu */
+static void print_value(Value *v) {
+    Node *n;
+    int first;
+    /*if (!v) { printf("NULL"); return; }*/
+    if (!v) {
+        return;
+    }
+
+    if (!v_mode_on) {
+        return;
+    }
+
+    switch (v->type) {
+        case TYPE_INTEGER:
+            printf("%d", *(int*)v->data);
+            break;
+        case TYPE_SYMBOL:
+            printf("%s", (char*)v->data);
+            break;
+        case TYPE_LIST: {
+            List *lst = (List*)v->data;
+            printf("(");
+            n = lst->first_node;
+            first = 1;
+            while (n) {
+                if (!first) printf(" ");
+                print_value(n->value);
+                first = 0;
+                n = n->next_node;
+            }
+            printf(")");
+            break;
+        }
+        /*case TYPE_ERROR:
+            /* v->data je zpravidla char* */
+            /*printf("Error: %s", v->data ? (char*)v->data : "<no message>");
+            fprintf(stderr, "Error: %s",v->data ? (char*)v->data : "<no message>");
+            break;*/
+
+        case TYPE_FUNCTION:
+            printf("<function>");
+            break;
+
+        case TYPE_BINDING:
+            printf("<binding>");
+            break;
+
+        case TYPE_BRK:
+            printf("<break>");
+            break;
+
+        default:
+            /*printf("<unknown type=%d data=%p>", v->type, v->data); */
+            break;
+    }
+}
+
 /*
  Kostra pro scitani a nasobeni
  */
@@ -35,13 +96,13 @@ static Value* sum_mul_base(List *args, int sum_choice) {
     /* overeni ze pracujeme s integerem*/
     /* kontrola argumentu */
     if (args->len < 1) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        sprintf(msg, "Error (%s): needs at least 1 argument", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
     /* prvni musi byt integer */
     if (n->value->type != TYPE_INTEGER) {
-        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -51,7 +112,7 @@ static Value* sum_mul_base(List *args, int sum_choice) {
         /* overeni ze pracujeme s integerem*/
         /* prvni musi byt integer */
         if (n->value->type != TYPE_INTEGER) {
-            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            sprintf(msg, "Error (%s): non-integer", operator);
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
         /* kdyz scitani */
@@ -68,8 +129,6 @@ static Value* sum_mul_base(List *args, int sum_choice) {
 
     return alloc_value(TYPE_INTEGER, allocate_integer(sum));
 }
-
-
 
  /*
   scitani +
@@ -103,13 +162,13 @@ static Value* sub_dev_base(List *args, int sub_choice) {
     /* overeni ze pracujeme s integerem*/
     /* kontrola argumentu */
     if (args->len < 1) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        sprintf(msg, "Error (%s): needs at least 1 argument", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
     /* prvni musi byt integer */
     if (n->value->type != TYPE_INTEGER) {
-        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -133,7 +192,7 @@ static Value* sub_dev_base(List *args, int sub_choice) {
         Value *v = n->value;
 
         if (v->type != TYPE_INTEGER) {
-            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            sprintf(msg, "Error (%s): non-integer", operator);
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
 
@@ -323,18 +382,32 @@ static Value* find_nth_place(Value *expr) {
     fn_sym = n->value;
 
     /* očekáváme (nth ... ...) */
-    if (!fn_sym || fn_sym->type != TYPE_SYMBOL)
+    if (!fn_sym || fn_sym->type != TYPE_SYMBOL) {
         return NULL;
-    if (strcmp((char*)fn_sym->data, "nth") != 0)
+    }
+    if (strcmp((char*)fn_sym->data, "nth") != 0) {
         return NULL;
+    }
 
     /* druhý prvek = index */
     n = n->next_node;
     if (!n) return NULL;
     idx_val = evaluate(n->value);
+
+
+    /* odhaleni chyby */
+    if (idx_val && idx_val->type == TYPE_ERROR) {
+        return idx_val;
+    }
+
+    /* stale nevim zda printit uvnitr */
+    /*print_value(idx_val);
+    printf("\n");*/
+
     idx_val = unwrap_quote_any(idx_val);
-    if (!idx_val || idx_val->type != TYPE_INTEGER)
+    if (!idx_val || idx_val->type != TYPE_INTEGER) {
         return NULL;
+    }
 
     idx = *(int*)idx_val->data;
     if (idx < 0) return NULL;
@@ -343,6 +416,16 @@ static Value* find_nth_place(Value *expr) {
     n = n->next_node;
     if (!n) return NULL;
     list_val = evaluate(n->value);
+
+    /* odhaleni chyby */
+    if (list_val && list_val->type == TYPE_ERROR) {
+        return list_val;
+    }
+
+    /* stale nevim zda printit uvnitr */
+    /*print_value(list_val);
+    printf("\n");*/
+
     list_val = unwrap_quote_any(list_val);
     if (!list_val || list_val->type != TYPE_LIST)
         return NULL;
@@ -385,6 +468,16 @@ Value* builtin_set(List *args) {
     if (name_sym) {
         char *name = (char*)name_sym->data;
         Value *rhs = evaluate(rhs_expr);
+
+        /* odhaleni chyby */
+        if (rhs && rhs->type == TYPE_ERROR) {
+            return rhs;
+        }
+
+        /* stale nevim zda printit uvnitr */
+        /*print_value(rhs);
+        printf("\n");*/
+
         /*env_set(name, rhs);*/
         Value *rhs_persistent = clone_value_persistent(rhs);
         env_set(name, rhs_persistent);
@@ -404,6 +497,16 @@ Value* builtin_set(List *args) {
         return rhs;*/
 
         Value *rhs = evaluate(rhs_expr);
+
+        /* odhaleni chyby */
+        if (rhs && rhs->type == TYPE_ERROR) {
+            return rhs;
+        }
+
+        /* stale nevim zda printit uvnitr */
+        /*print_value(rhs);
+        printf("\n");*/
+
         Value *rhs_persistent = clone_value_persistent(rhs);
 
         place->type = rhs_persistent->type;
@@ -441,14 +544,14 @@ static Value* eq_non_eq_base(List *args, int equal) {
     }
 
     if (args->len < 2) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 2 arguments", operator);
+        sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
     n = args->first_node;
 
     /* prvni argument musi byt int */
     if (n->value->type != TYPE_INTEGER) {
-        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
     first = *(int*)n->value->data;
@@ -462,7 +565,7 @@ static Value* eq_non_eq_base(List *args, int equal) {
         v = n->value;
 
         if (v->type != TYPE_INTEGER) {
-            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            sprintf(msg, "Error (%s): non-integer", operator);
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
 
@@ -518,7 +621,7 @@ static Value* compare_sequence(List *args, int option) {
 
     /* kontrola argumentu */
     if (args->len < 2) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 2 arguments", operator);
+        sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -526,7 +629,7 @@ static Value* compare_sequence(List *args, int option) {
 
     /* prvni musi byt integer */
     if (n->value->type != TYPE_INTEGER) {
-        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -538,7 +641,7 @@ static Value* compare_sequence(List *args, int option) {
         v = n->value;
 
         if (v->type != TYPE_INTEGER) {
-            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            sprintf(msg, "Error (%s): non-integer", operator);
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
 
@@ -630,14 +733,14 @@ static Value* min_max_base(List *args, int max) {
     }
 
     if (args->len < 1) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", operator);
+        sprintf(msg, "Error (%s): needs at least 1 argument", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
     n = args->first_node;
 
     /* prvni argument musi byt int */
     if (n->value->type != TYPE_INTEGER) {
-        snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+        sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
     demandedValue = *(int*)n->value->data;
@@ -651,7 +754,7 @@ static Value* min_max_base(List *args, int max) {
         v = n->value;
 
         if (v->type != TYPE_INTEGER) {
-            snprintf(msg, sizeof(msg), "Error (%s): non-integer", operator);
+            sprintf(msg, "Error (%s): non-integer", operator);
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
         /* rozhodnuti zda chceme max ci min*/
@@ -809,7 +912,7 @@ static Value* builtin_index_finder_base(Node *n, int index, int nth_choice) {
     }
 
     if (v->type != TYPE_LIST) {
-        snprintf(msg, sizeof(msg), "Error (%s): needs at least 1 argument", function);
+        sprintf(msg, "Error (%s): needs at least 1 argument", function);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -983,6 +1086,15 @@ Value* builtin_while(List *args) {
         /* vyhodnoceni podminky*/
         Value *cond = evaluate(cond_expr);
 
+        /* chyba v podmince */
+        if (cond && cond->type == TYPE_ERROR) {
+            return cond;
+        }
+
+        /* stale nevim zda printit uvnitr */
+        print_value(cond);
+        printf("\n");
+
         /* podminak neni true -> ukonceni cyklu  */
         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
             return last;
@@ -991,6 +1103,14 @@ Value* builtin_while(List *args) {
         Node *body = n;
         while (body) {
             Value *res = evaluate(body->value);
+
+            /* chyba v tele while */
+            if (res && res->type == TYPE_ERROR)
+                return res;
+
+            /* stale nevim zda printit uvnitr */
+            print_value(res);
+            printf("\n");
 
             /* break -> ukonceni cyklu */
             if (res && res->type == TYPE_BRK)
@@ -1042,10 +1162,11 @@ static void print_value_rec(Value *v) {
  vypis hodnot
  */
 Value* builtin_print(List *args) {
+    Value *v;
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(print): needs exactly 1 argument");
+        return alloc_value(TYPE_ERROR, "(print): needs exactly 1 arg");
 
-    Value *v = args->first_node->value;
+    v = args->first_node->value;
 
     /* vytiskne */
     print_value_rec(v);
