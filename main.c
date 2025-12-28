@@ -133,8 +133,10 @@ int interactive_mode() {
             if (result->type == TYPE_ERROR) {
                 print_value(result);
                 fprintf(stderr, "\n");
+                free_tokens(tokens, tokens_count);
                 gc_free_temporaries();
-                return return_value;
+                /*return return_value;*/
+                return ERR_SYNTAX_ERROR;
             }
 
             /* netisknuti NIL z print */
@@ -150,10 +152,10 @@ int interactive_mode() {
             }
 
             /* ukonceni v pripade vypsani chyby */
-            /*if (return_value != ERR_NO_ERROR) {
+            if (return_value != ERR_NO_ERROR) {
                 free_tokens(tokens, tokens_count);
                 return return_value;
-            }*/
+            }
 
             gc_free_temporaries();
         }
@@ -168,20 +170,33 @@ int file_read_mode(char *filename ,int v_mode) {
     char **tokens;
     Value *expressions;
     Value *result;
+    char *buffer;
+    int read_error;
 
 
     env_init();
     tokens_error = ERR_NO_ERROR;
 
     /* cteni ze souboru */
-    char *buffer = file_reader(filename);
-    if (!buffer) {
-        printf("Cannot open %s\n",filename);
-        free_buffer(buffer);
-        gc_free_everything();
-        return ERR_INVALID_INPUT_FILE;
-    }
+    read_error = file_reader(filename, &buffer);
 
+    if (read_error != ERR_NO_ERROR) {
+        switch (read_error) {
+            case ERR_INVALID_INPUT_FILE:
+                fprintf(stderr, "Cannot open %s\n", filename);
+                break;
+
+            case ERR_FILE_ACCESS_FAILURE:
+                fprintf(stderr, "Error: file access failure\n");
+                break;
+
+            case ERR_OUT_OF_MEMORY:
+                fprintf(stderr, "Error: out of memory\n");
+                break;
+        }
+
+        return read_error;
+    }
 
     tokens_pos = 0;
     tokens_count = 0;
@@ -190,6 +205,7 @@ int file_read_mode(char *filename ,int v_mode) {
     /* test tokenizace */
     if (!tokens) {
         free_buffer(buffer);
+        fprintf(stderr, "Error: Out of memory\n");
         return tokens_error;
     }
 
@@ -208,6 +224,7 @@ int file_read_mode(char *filename ,int v_mode) {
         if (!expressions) {
             /*break;   */
             free_tokens(tokens, tokens_count);
+            fprintf(stderr, "Error: Invalid tokens\n");
             return ERR_SYNTAX_ERROR;
         }
         /*printf("EXPR: ");
@@ -216,6 +233,8 @@ int file_read_mode(char *filename ,int v_mode) {
         /*last_call_was_print = 0;*/
         result = evaluate(expressions);
 
+        printed= 0;
+        /* chyba se tiskne vzdy */
         if (result->type == TYPE_ERROR) {
             print_value(result);
             fprintf(stderr, "\n");
@@ -223,21 +242,13 @@ int file_read_mode(char *filename ,int v_mode) {
             return ERR_SYNTAX_ERROR;
         }
 
-        printed= 0;
 
-        /* chyba se tiskne vzdy */
-        if (result->type == TYPE_ERROR) {
-            print_value(result);
-            printed= 1;
-            printf("\n");
-            free_tokens(tokens, tokens_count);
-            return ERR_SYNTAX_ERROR;
-        }
         /* netisknuti NIL z print */
         else if (v_mode) {
             if (!(result->type == TYPE_SYMBOL && strcmp((char*)result->data, "NIL") == 0 && last_call_was_print)) {
                 print_value(result);
                 printed = 1;
+
             }
         }
         /* odradkovani */
@@ -262,7 +273,7 @@ int file_read_mode(char *filename ,int v_mode) {
 
 
 int main(int argc, char *argv[]) {
-
+    /*int return_value = ERR_NO_ERROR;*/
     int v_mode, i;
     char *input_file;
 
@@ -298,7 +309,9 @@ int main(int argc, char *argv[]) {
     else {
         return_value = file_read_mode(input_file, v_mode);
     }
+
     /*printf("%d",return_value);*/
+
 
     gc_free_everything();
 

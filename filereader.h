@@ -1,7 +1,7 @@
 #ifndef FILEREADER_H
 #define FILEREADER_H
 
-char *file_reader(const char *filename);
+int file_reader(const char *filename, char **out_buffer);
 
 void free_buffer(char *buffer);
 

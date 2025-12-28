@@ -3,6 +3,7 @@
 #include "lisp.h"
 #include "list.h"
 #include "gc.h"
+#include "stdio.h"
 
 /* alokace docasna - jen pro jeden pruchod*/
 Value *alloc_value(Value_type type, void *data) {
@@ -27,7 +28,10 @@ Value *alloc_value_persistent(Value_type type, void *data) {
 
     v = (Value *)malloc(sizeof(Value));
     if (!v) {
-        return NULL;
+        /*return NULL;*/
+        fprintf(stderr, "Error: Out of memory\n");
+        gc_free_everything();
+        exit(ERR_OUT_OF_MEMORY);
     }
 
     v->type = type;
@@ -40,7 +44,10 @@ Value *alloc_value_persistent(Value_type type, void *data) {
 int *allocate_integer00(int n) {
     int *p = malloc(sizeof(int));
     if (!p) {
-        return NULL;
+        /*return NULL;*/
+        fprintf(stderr, "Error: Out of memory\n");
+        gc_free_everything();
+        exit(ERR_OUT_OF_MEMORY);
     }
     *p = n;
     return p;
@@ -51,7 +58,10 @@ int *allocate_integer(int n)
 
     p = (int *)malloc(sizeof(int));
     if (p == NULL) {
-        return NULL;
+        /*return NULL;*/
+        fprintf(stderr, "Error: Out of memory\n");
+        gc_free_everything();
+        exit(ERR_OUT_OF_MEMORY);
     }
 
     *p = n;
@@ -68,7 +78,10 @@ int *allocate_integer_persistent(int n)
 
     p = (int *)malloc(sizeof(int));
     if (p == NULL) {
-        return NULL;
+        /*return NULL;*/
+        fprintf(stderr, "Error: Out of memory\n");
+        gc_free_everything();
+        exit(ERR_OUT_OF_MEMORY);
     }
 
     *p = n;

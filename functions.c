@@ -20,11 +20,11 @@ static void print_value(Value *v) {
     if (!v) {
         return;
     }
-
+/*
     if (!v_mode_on) {
         return;
     }
-
+*/
     switch (v->type) {
         case TYPE_INTEGER:
             printf("%d", *(int*)v->data);
@@ -251,10 +251,10 @@ Value* builtin_inc(List *args) {
     if (args->len > 2) {
         return alloc_value(TYPE_ERROR, "Inc: too many arguments");
     }
-    /*
+
     if (args->len < 2) {
         return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
-    } */
+    }
 
     n = args->first_node;
     name = n->value;
@@ -312,10 +312,9 @@ Value* builtin_dec(List *args) {
         return alloc_value(TYPE_ERROR, "Dec: too many arguments");
     }
 
-/*
     if (args->len < 2) {
         return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
-    }*/
+    }
 
     n = args->first_node;
     name = n->value;
@@ -1092,8 +1091,8 @@ Value* builtin_while(List *args) {
         }
 
         /* stale nevim zda printit uvnitr */
-        print_value(cond);
-        printf("\n");
+        /*print_value(cond);
+        printf("\n");*/
 
         /* podminak neni true -> ukonceni cyklu  */
         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
@@ -1109,8 +1108,8 @@ Value* builtin_while(List *args) {
                 return res;
 
             /* stale nevim zda printit uvnitr */
-            print_value(res);
-            printf("\n");
+            /*print_value(res);
+            printf("\n");*/
 
             /* break -> ukonceni cyklu */
             if (res && res->type == TYPE_BRK)
