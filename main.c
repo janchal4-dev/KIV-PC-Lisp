@@ -48,8 +48,8 @@ void print_value(Value *v) {
         case TYPE_ERROR:
             /* v->data je zpravidla char* */
             /*printf("Error: %s", v->data ? (char*)v->data : "<no message>"); */
-            return_value = 2;
-            fprintf(stderr, "Error: %s",v->data ? (char*)v->data : "<no message>");
+            /*return_value = ERR_SYNTAX_ERROR;*/
+            fprintf(stderr, "ERR_SYNTAX_ERROR: %s",v->data ? (char*)v->data : "<no message>");
             break;
 
         case TYPE_FUNCTION:
@@ -183,15 +183,15 @@ int file_read_mode(char *filename ,int v_mode) {
     if (read_error != ERR_NO_ERROR) {
         switch (read_error) {
             case ERR_INVALID_INPUT_FILE:
-                fprintf(stderr, "Cannot open %s\n", filename);
+                fprintf(stderr, "ERR_INVALID_INPUT_FILE: Cannot open %s\n", filename);
                 break;
 
             case ERR_FILE_ACCESS_FAILURE:
-                fprintf(stderr, "Error: file access failure\n");
+                fprintf(stderr, "ERR_FILE_ACCESS_FAILURE: file access failure\n");
                 break;
 
             case ERR_OUT_OF_MEMORY:
-                fprintf(stderr, "Error: out of memory\n");
+                fprintf(stderr, "ERR_OUT_OF_MEMORY: out of memory\n");
                 break;
         }
 
@@ -205,7 +205,7 @@ int file_read_mode(char *filename ,int v_mode) {
     /* test tokenizace */
     if (!tokens) {
         free_buffer(buffer);
-        fprintf(stderr, "Error: Out of memory\n");
+        fprintf(stderr, "ERR_OUT_OF_MEMORY: Out of memory\n");
         return tokens_error;
     }
 
@@ -224,7 +224,7 @@ int file_read_mode(char *filename ,int v_mode) {
         if (!expressions) {
             /*break;   */
             free_tokens(tokens, tokens_count);
-            fprintf(stderr, "Error: Invalid tokens\n");
+            fprintf(stderr, "ERR_SYNTAX_ERROR: Invalid tokens\n");
             return ERR_SYNTAX_ERROR;
         }
         /*printf("EXPR: ");
@@ -292,13 +292,8 @@ int main(int argc, char *argv[]) {
 
     /* chyba: -v bez souboru */
     if (v_mode && !input_file) {
-        fprintf(stderr,"Error: -v requires input file\n");
+        fprintf(stderr,"ERR_INVALID_INPUT_FILE: -v requires input file\n");
         return ERR_INVALID_INPUT_FILE;
-    }
-
-    if (return_value != ERR_NO_ERROR) {
-        gc_free_everything();
-        return return_value;
     }
 
     /* interaktivni rezim */
@@ -311,7 +306,6 @@ int main(int argc, char *argv[]) {
     }
 
     /*printf("%d",return_value);*/
-
 
     gc_free_everything();
 

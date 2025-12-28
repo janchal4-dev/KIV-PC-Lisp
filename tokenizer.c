@@ -6,6 +6,8 @@
 
 #include "lisp.h"
 
+#define TOKEN_CAPACITY 1024
+
 /* kontrola paru zavorek */
 static int brackets_validation(const char *input) {
     int level, i;
@@ -37,7 +39,7 @@ static int brackets_validation(const char *input) {
 
 char **tokenize(const char *input, int *count, int *error) {
     char **tokens;
-    char buffer[256];
+    char buffer[TOKEN_CAPACITY];
     int buf_i;
     int tok_i;
     int i,j;
@@ -50,12 +52,12 @@ char **tokenize(const char *input, int *count, int *error) {
     /* printf("kontrola\n"); */
     /* kontrola spravneho uzavreni do zavorek*/
     if (!brackets_validation(input)) {
-        fprintf(stderr, "Error: invalid brackets format");
+        fprintf(stderr, "ERR_SYNTAX_ERROR: invalid brackets format");
         *error = ERR_SYNTAX_ERROR;
         return NULL;
     }
 
-    tokens = malloc(256 * sizeof(char*));
+    tokens = malloc(TOKEN_CAPACITY * sizeof(char*));
 
     /* kontrola pameti */
     if (!tokens) {
@@ -64,6 +66,14 @@ char **tokenize(const char *input, int *count, int *error) {
     }
 
     while (input[i] != '\0') {
+        /* test preteceni */
+        if (tok_i >= TOKEN_CAPACITY) {
+            *error = ERR_OUT_OF_MEMORY;
+            free_tokens(tokens, tok_i);
+            return NULL;
+        }
+
+
         c = input[i];
 
         /* komentar ==> zakomentovani celeho zbytku radku */
