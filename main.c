@@ -69,6 +69,52 @@ void print_value(Value *v) {
             break;
     }
 }
+static void print_upper(const char *s) {
+    while (*s) {
+        putchar(toupper((unsigned char)*s));
+        s++;
+    }
+}
+
+
+void print_expr(Value *v) {
+    if (!v) return;
+
+    if (v->type == TYPE_LIST) {
+        List *lst = v->data;
+
+        if (lst->len == 2) {
+            Node *n = lst->first_node;
+            if (n->value->type == TYPE_SYMBOL &&
+                strcmp(n->value->data, "quote") == 0) {
+
+                printf("'");
+                print_expr(n->next_node->value);
+                return;
+                }
+        }
+
+        printf("(");
+        Node *cur = lst->first_node;
+        while (cur) {
+            print_expr(cur->value);
+            if (cur->next_node) printf(" ");
+            cur = cur->next_node;
+        }
+        printf(")");
+        return;
+    }
+
+    if (v->type == TYPE_SYMBOL) {
+        print_upper((char *)v->data);
+        return;
+    }
+
+    if (v->type == TYPE_INTEGER) {
+        printf("%d", *(int *)v->data);
+        return;
+    }
+}
 
 
 int interactive_mode() {
@@ -166,13 +212,15 @@ int interactive_mode() {
 }
 
 int file_read_mode(char *filename ,int v_mode) {
-    int tokens_pos, tokens_count, printed, tokens_error;
+    int tokens_pos, tokens_count, printed, tokens_error, line_num, buffer_i;
     char **tokens;
     Value *expressions;
     Value *result;
     char *buffer;
     int read_error;
+    int i;
 
+    line_num = 1;
 
     env_init();
     tokens_error = ERR_NO_ERROR;
@@ -197,7 +245,18 @@ int file_read_mode(char *filename ,int v_mode) {
 
         return read_error;
     }
+    /* debugging bufferu */
+    /*for (i = 0; buffer[i] != '\0'; i++) {
+        if (buffer[i] == '\n')
+            printf("\\n\n");
+        else if (buffer[i] == ' ')
+            printf("·");
+        else
+            putchar(buffer[i]);
+    }
+    printf("\n");*/
 
+    buffer_i = 0;
     tokens_pos = 0;
     tokens_count = 0;
     tokens = tokenize(buffer, &tokens_count, &tokens_error);
@@ -217,8 +276,6 @@ int file_read_mode(char *filename ,int v_mode) {
     }
     */
 
-    free_buffer(buffer);
-
     while (tokens_pos < tokens_count) {
         expressions = parse_tokens(tokens, &tokens_pos, tokens_count);
         if (!expressions) {
@@ -227,6 +284,13 @@ int file_read_mode(char *filename ,int v_mode) {
             fprintf(stderr, "ERR_SYNTAX_ERROR: Invalid tokens\n");
             return ERR_SYNTAX_ERROR;
         }
+
+        if (v_mode) {
+            printf("[%d]> ", line_num++);
+            print_expr(expressions);
+            printf("\n");
+        }
+
         /*printf("EXPR: ");
         print_value(expr);
         printf("\n");*/
@@ -265,6 +329,7 @@ int file_read_mode(char *filename ,int v_mode) {
 
         gc_free_temporaries();
     }
+    free_buffer(buffer);
     free_tokens(tokens, tokens_count);
     return ERR_NO_ERROR;
 }

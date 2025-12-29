@@ -41,6 +41,7 @@ int file_reader(const char *filename, char **out_buffer) {
         if (comment) {
             if (c == '\n') {
                 buffer[pos++] = ' ';
+                /*buffer[pos++] = '\n';*/
                 comment = 0;
             }
             continue;
@@ -53,6 +54,7 @@ int file_reader(const char *filename, char **out_buffer) {
 
         if (c == '\n' || c == '\t' || c == '\r') {
             buffer[pos++] = ' ';
+            /*buffer[pos++] = '\n';*/
             continue;
         }
 
