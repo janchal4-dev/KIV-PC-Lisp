@@ -16,7 +16,6 @@
 /* navratova hodnota - vychoze 0 */
 int return_value = ERR_NO_ERROR;
 
-
 void print_expr(Value *v) {
     if (!v) return;
 

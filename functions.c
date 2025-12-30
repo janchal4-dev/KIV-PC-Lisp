@@ -9,18 +9,19 @@
 #include "environment.h"
 #include "evaluation.h"
 
-
+/* globalni promenna pro zapinani / vypinani -v modu*/
 int v_mode_on = 0;
 
 /* rerseni problemu s vypisem ve whilu */
 void print_value(Value *v) {
     Node *n;
     int first;
-    /*if (!v) { printf("NULL"); return; }*/
+
+    /*test neprazdnosti*/
     if (!v) {
         return;
     }
-
+    /* print podle typu */
     switch (v->type) {
         case TYPE_INTEGER:
             printf("%d", *(int*)v->data);
@@ -43,15 +44,9 @@ void print_value(Value *v) {
             break;
         }
         case TYPE_ERROR:
-            /*printf("Error: %s", v->data ? (char*)v->data : "<no message>"); */
-            /*return_value = ERR_SYNTAX_ERROR;*/
             fprintf(stderr, "ERR_SYNTAX_ERROR: %s",v->data ? (char*)v->data : "<no message>");
             break;
-        /*case TYPE_ERROR:
-            /*printf("Error: %s", v->data ? (char*)v->data : "<no message>");
-            fprintf(stderr, "Error: %s",v->data ? (char*)v->data : "<no message>");
-            break;*/
-
+        /* nakonec jsem se rozhodl jen pro vypis hodnot a chyb - pouzival jsem to pro lepsi orientaci ve vypisu */
         /*case TYPE_FUNCTION:
             printf("<function>");
             break;
@@ -64,8 +59,8 @@ void print_value(Value *v) {
             printf("<break>");
             break;*/
 
+        /*pro jistotu */
         default:
-            /*printf("<unknown type=%d data=%p>", v->type, v->data); */
             break;
     }
 }
@@ -123,23 +118,15 @@ static Value* sum_mul_base(List *args, int sum_choice) {
         else {
             sum *= *(int*)v->data;
         }
-
+        /*posun */
         n = n->next_node;
     }
 
     return alloc_value(TYPE_INTEGER, allocate_integer(sum));
 }
 
- /*
-  scitani +
-  */
-Value* builtin_sum(List *args) {
-    return sum_mul_base(args,1);
-}
-
-
 /*
- Kostra pro scitani a nasobeni
+ Kostra pro odecitani a deleni
  */
 static Value* sub_dev_base(List *args, int sub_choice) {
     Node *n;
@@ -148,7 +135,7 @@ static Value* sub_dev_base(List *args, int sub_choice) {
     char msg[64];
     int result;
 
-    /* rozhodnuti mezi sum a mul*/
+    /* rozhodnuti mezi sub a dev*/
     if (sub_choice) {
         operator = "-";
     } else {
@@ -173,17 +160,7 @@ static Value* sub_dev_base(List *args, int sub_choice) {
     result = *(int*)n->value->data;
     n = n->next_node;
 
-    /* kdyz ma jen jeden argument */
-    if (!n) {
-        /* u minusu to nevadi  ==> jeho negace*/
-        if (sub_choice) {
-            return alloc_value(TYPE_INTEGER, allocate_integer(-result));
-        }
 
-        /* u deleni ==> deli nulu argumentem ==> vysledek 0 */
-        return alloc_value(TYPE_INTEGER, allocate_integer(0));
-
-    }
 
     /* odecitaci cyklus */
     while (n) {
@@ -210,6 +187,13 @@ static Value* sub_dev_base(List *args, int sub_choice) {
         n = n->next_node;
     }
     return alloc_value(TYPE_INTEGER, allocate_integer(result));
+}
+
+/*
+ scitani +
+ */
+Value* builtin_sum(List *args) {
+    return sum_mul_base(args,1);
 }
 
 /*
@@ -243,15 +227,15 @@ Value* builtin_inc(List *args) {
     int current, inc_value, new_value;
 
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Inc: missing variable name");
+        return alloc_value(TYPE_ERROR, "(INC): missing variable name");
 
     /* vice nez 2 argumenty -> syntakticka chyba */
     if (args->len > 2) {
-        return alloc_value(TYPE_ERROR, "Inc: too many arguments");
+        return alloc_value(TYPE_ERROR, "(INC): too many arguments");
     }
-
+    /* to same kdyz jen jeden*/
     if (args->len < 2) {
-        return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
+        return alloc_value(TYPE_ERROR, "(INC): not enough arguments");
     }
 
     n = args->first_node;
@@ -259,40 +243,35 @@ Value* builtin_inc(List *args) {
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "Inc: first argument must be symbol");
+        return alloc_value(TYPE_ERROR, "(INC): first argument must be symbol");
 
     /* nalezeni v environmentu */
     val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Inc: variable is not integer");
+        return alloc_value(TYPE_ERROR, "(INC): variable is not integer");
 
     current = *(int*)val->data;
 
-    /* bez zadani prictu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
+    /* bez zadani prictu 1 - nakonec tato moznost zakazana */
     inc_value = 1;
 
     /* pricteni cisla */
     n = n->next_node;
     if (n) {
         if (n->value->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "Inc: second argument must be integer");
+            return alloc_value(TYPE_ERROR, "(INC): second argument must be integer");
 
         inc_value = *(int*)n->value->data;
     }
 
     new_value = current + inc_value;
 
-    /* uloz zpet do env */
-    /*env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value)));*/
+    /* ulozi zpet do env */
     Value *pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
     env_set((char*)name->data, pv);
     return pv;
-    return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
-
-
-
 
 /*
  Dekrementace
@@ -303,15 +282,15 @@ Value* builtin_dec(List *args) {
     int current, dec_value, new_value;
 
     if (args->len == 0)
-        return alloc_value(TYPE_ERROR, "Dec: missing variable name");
+        return alloc_value(TYPE_ERROR, "(DEC): missing variable name");
 
     /* vice nez 2 argumenty -> syntakticka chyba */
     if (args->len > 2) {
-        return alloc_value(TYPE_ERROR, "Dec: too many arguments");
+        return alloc_value(TYPE_ERROR, "(DEC): too many arguments");
     }
 
     if (args->len < 2) {
-        return alloc_value(TYPE_ERROR, "Inc: not enough arguments");
+        return alloc_value(TYPE_ERROR, "(DEC): not enough arguments");
     }
 
     n = args->first_node;
@@ -319,22 +298,22 @@ Value* builtin_dec(List *args) {
 
     /* prvni argument musi byt symbol */
     if (name->type != TYPE_SYMBOL)
-        return alloc_value(TYPE_ERROR, "Dec: first argument must be symbol");
+        return alloc_value(TYPE_ERROR, "(DEC): first argument must be symbol");
 
     val = env_seeker(name->data);
     /* overeni ze jde skutecne o int*/
     if (val->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Dec: variable is not integer");
+        return alloc_value(TYPE_ERROR, "(DEC): variable is not integer");
 
     current = *(int*)val->data;
 
-    /* bez zadani odectuu 1 !!!!!!! zjistiti si zda to nema padnout !!!!!!!*/
+    /* bez zadani odectuu 1 - nakonec zakazano */
     dec_value = 1;
 
     n = n->next_node;
     if (n) {
         if (n->value->type != TYPE_INTEGER)
-            return alloc_value(TYPE_ERROR, "dec: second argument must be integer");
+            return alloc_value(TYPE_ERROR, "(DEC): second argument must be integer");
 
         dec_value = *(int*)n->value->data;
     }
@@ -348,18 +327,7 @@ Value* builtin_dec(List *args) {
     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
 
-
-
-
-/* !!!!!!!!!!!!!!!!!!!!!! potom hodit někam líp !!!!!!!!!!!!!!!!!!!!!!*/
-Value* unwrap_symbol_or_quoted(Value *v) {
-    Value *u = unwrap_quote_any(v);
-    if (u && u->type == TYPE_SYMBOL)
-        return u;
-    return NULL;
-}
-
-/* najde „místo“ (Value*) pro (nth index list) – pro levou stranu SETu */
+/* najde misto (Value*) pro (nth index list) */
 static Value* find_nth_place(Value *expr) {
     List *call;
     Node *n;
@@ -378,7 +346,7 @@ static Value* find_nth_place(Value *expr) {
     n = call->first_node;
     fn_sym = n->value;
 
-    /* očekáváme (nth ... ...) */
+    /* ocekavano (nth ...) */
     if (!fn_sym || fn_sym->type != TYPE_SYMBOL) {
         return NULL;
     }
@@ -386,7 +354,7 @@ static Value* find_nth_place(Value *expr) {
         return NULL;
     }
 
-    /* druhý prvek = index */
+    /* druhy prvek - musi byt index */
     n = n->next_node;
     if (!n) return NULL;
     idx_val = evaluate(n->value);
@@ -397,11 +365,8 @@ static Value* find_nth_place(Value *expr) {
         return idx_val;
     }
 
-    /* stale nevim zda printit uvnitr */
-    /*print_value(idx_val);
-    printf("\n");*/
-
     idx_val = unwrap_quote_any(idx_val);
+    /*i integer musi byt v listu */
     if (!idx_val || idx_val->type != TYPE_INTEGER) {
         return NULL;
     }
@@ -409,7 +374,7 @@ static Value* find_nth_place(Value *expr) {
     idx = *(int*)idx_val->data;
     if (idx < 0) return NULL;
 
-    /* třetí prvek = list */
+    /* treti prvek - musi byt list */
     n = n->next_node;
     if (!n) return NULL;
     list_val = evaluate(n->value);
@@ -418,10 +383,6 @@ static Value* find_nth_place(Value *expr) {
     if (list_val && list_val->type == TYPE_ERROR) {
         return list_val;
     }
-
-    /* stale nevim zda printit uvnitr */
-    /*print_value(list_val);
-    printf("\n");*/
 
     list_val = unwrap_quote_any(list_val);
     if (!list_val || list_val->type != TYPE_LIST)
@@ -437,33 +398,46 @@ static Value* find_nth_place(Value *expr) {
 
     if (!cur) return NULL;
 
-    /* tohle je skutečný Value* uvnitř seznamu */
+    /* vraceni hodnoty uvnitr seznamu */
     return cur->value;
 }
+
+
+
+/* pomocna funkce pro odstraneni quote vrstev */
+Value* unwrap_symbol_or_quoted(Value *v) {
+    Value *u = unwrap_quote_any(v);
+    if (u && u->type == TYPE_SYMBOL)
+        return u;
+    return NULL;
+}
+
 
 /*
   ulozeni do promenne
   */
-
-
 Value* builtin_set(List *args) {
     Node *n;
     Value *lhs_expr, *rhs_expr;
     Value *name_sym;
-    Value *place;   /* pro (nth ...) */
+    Value *place;   /* cil prirazeni pro (nth ...) */
 
+    /* kontrola poctu argumentu */
     if (args->len != 2)
         return alloc_value(TYPE_ERROR, "set: needs 2 args");
 
+    /* rozbaleni argumentu */
     n = args->first_node;
-    lhs_expr = n->value;
+    lhs_expr = n->value; /*leva strana */
     n = n->next_node;
-    rhs_expr = n->value;
+    rhs_expr = n->value; /*prava strana */
 
-    /* ---------- 1) pokus o proměnnou (a nebo 'a) ---------- */
+    /* prirazeni do promenne */
     name_sym = unwrap_symbol_or_quoted(lhs_expr);
     if (name_sym) {
         char *name = (char*)name_sym->data;
+
+        /* vyhodnoceni prave strany */
         Value *rhs = evaluate(rhs_expr);
 
         /* odhaleni chyby */
@@ -471,28 +445,21 @@ Value* builtin_set(List *args) {
             return rhs;
         }
 
-        /* stale nevim zda printit uvnitr */
-        /*print_value(rhs);
-        printf("\n");*/
 
-        /*env_set(name, rhs);*/
+        /* ulozeni perzistentni kopie hodnoty do prostredi aby ji neznicil GC */
         Value *rhs_persistent = clone_value_persistent(rhs);
         env_set(name, rhs_persistent);
-        /*return rhs;*/
+
+        /* set vrati prirazenou hodnotu */
         return rhs_persistent;
 
     }
 
-    /* ---------- 2) pokus o (nth index list) – přiřazení do LISTU ---------- */
+    /* prirazeni do seznamu pomoci (nth ...) */
     place = find_nth_place(lhs_expr);
     if (place) {
-        /*Value *rhs = evaluate(rhs_expr);
 
-        /* mutujeme EXISTUJÍCÍ Value uvnitř listu */
-        /*place->type = rhs->type;
-        place->data = rhs->data;
-        return rhs;*/
-
+        /* vyhodnoceni prave strany */
         Value *rhs = evaluate(rhs_expr);
 
         /* odhaleni chyby */
@@ -500,12 +467,10 @@ Value* builtin_set(List *args) {
             return rhs;
         }
 
-        /* stale nevim zda printit uvnitr */
-        /*print_value(rhs);
-        printf("\n");*/
-
+        /* ulozeni perzistentni kopie hodnoty do prostredi aby ji neznicil GC */
         Value *rhs_persistent = clone_value_persistent(rhs);
 
+        /* prepsani cilove hodnoty - typu i dat*/
         place->type = rhs_persistent->type;
         place->data = rhs_persistent->data;
 
@@ -513,14 +478,13 @@ Value* builtin_set(List *args) {
 
     }
 
-    /* ---------- 3) nic z toho – chyba ---------- */
-    return alloc_value(TYPE_ERROR, "set: unsupported left side");
+    /* nic z toho => chyba: neplatna leva strana  */
+    return alloc_value(TYPE_ERROR, "(SET): unsupported left side");
 }
 
 
-
 /*
- kostra pro shodu a neshodu
+ kostra pro shodu a neshodu (== a !=)
  */
 static Value* eq_non_eq_base(List *args, int equal) {
     int first;
@@ -540,10 +504,13 @@ static Value* eq_non_eq_base(List *args, int equal) {
         operator = "/=";
     }
 
+    /* kontrola arguimentu */
     if (args->len < 2) {
         sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
+
+    /* inicializace prvniho argumentu */
     n = args->first_node;
 
     /* prvni argument musi byt int */
@@ -551,13 +518,12 @@ static Value* eq_non_eq_base(List *args, int equal) {
         sprintf(msg, "Error (%s): non-integer", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
+
+    /* ulozeni hodnoty prvniho argumentu */
     first = *(int*)n->value->data;
     n = n->next_node;
 
-    /* jeden argument? -> TRUE */ /*!!!!!!!!!!!!!!!!!!!! zjistit si zda ma jeden vratit T nebo vyhodit chybu*/
-    /*if (!n)
-        return alloc_value(TYPE_SYMBOL, my_strdup(value_true)); */
-
+    /* porovnani vsech dalsich argumentu */
     while (n) {
         v = n->value;
 
@@ -566,23 +532,25 @@ static Value* eq_non_eq_base(List *args, int equal) {
             return alloc_value(TYPE_ERROR, my_strdup(msg));
         }
 
+        /* kdyz najdeme neshodu muzeme rovnou koncit */
         if (*(int*)v->data != first)
             return alloc_value(TYPE_SYMBOL, my_strdup(value_false));
 
+        /* posun */
         n = n->next_node;
     }
-
+    /* vsechny argumenty vyhovely*/
     return alloc_value(TYPE_SYMBOL, my_strdup(value_true));
 }
 /*
- porovnani na shodu
+ porovnani na shodu (==)
  */
 Value* builtin_eq(List *args) {
     return eq_non_eq_base(args, 1);
 }
 
 /*
- porovnani na neshodu
+ porovnani na neshodu (!=)
  */
 Value* builtin_not_eq(List *args) {
     return eq_non_eq_base(args, 0);
@@ -598,7 +566,7 @@ static Value* compare_sequence(List *args, int option) {
     const char *operator;
     char msg[64];
 
-    /* overeni rovnosti ci nerovnosti */
+    /* vyber operatoru podle option */
     switch (option) {
         case 0:
             operator = "<";
@@ -622,6 +590,7 @@ static Value* compare_sequence(List *args, int option) {
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
+    /* inicializace prvniho argumentu */
     n = args->first_node;
 
     /* prvni musi byt integer */
@@ -634,6 +603,7 @@ static Value* compare_sequence(List *args, int option) {
     former = *(int*)n->value->data;
     n = n->next_node;
 
+    /* porovnani cele sekvence  */
     while (n) {
         v = n->value;
 
@@ -678,7 +648,7 @@ static Value* compare_sequence(List *args, int option) {
         /* posune se dal*/
         n = n->next_node;
     }
-
+    /* vratceni TRUE*/
     return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }
 

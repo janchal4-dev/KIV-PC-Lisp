@@ -40,17 +40,17 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     }
 
     one_tok = tokens[*pos];
-    /*printf("PARSED atom '%s'\n", one_tok); */
 
-    /* --------- OSETRENI APOSTROFU 'X  =>  (quote X) --------- */
+    /* pretypovani apostrofu 'X  =>  (quote X) */
     if (strcmp(one_tok, "'") == 0) {
 
-        (*pos)++;  /* přeskoč samotný apostrof */
+        /* preskoceni samotneho apostrofu*/
+        (*pos)++;
 
-        /* musí následovat nějaký výraz */
+        /*kontrola ze nasleduje vyraz */
         Value *inner = parse_tokens(tokens, pos, count);
         if (!inner) {
-            return alloc_value(TYPE_ERROR, "quote: missing expression");
+            return alloc_value(TYPE_ERROR, "(QUOTE): missing expression");
         }
 
         /* vytvori seznam (quote vnitrek) */
@@ -65,7 +65,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     }
 
 
-    /* -----TVORENI LISTU----- */
+    /* tvoreni listu */
     /* ( znamena zacatek noveho vnoreni */
     if (strcmp(one_tok, "(") == 0) {
         /*printf("BEGIN LIST at token %d\n", *pos);*/
