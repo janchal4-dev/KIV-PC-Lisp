@@ -12,7 +12,7 @@
 /* globalni promenna pro zapinani / vypinani -v modu*/
 int v_mode_on = 0;
 
-/* rerseni problemu s vypisem ve whilu */
+/* Rekurzivni vypis hodnoty interpretu */
 void print_value(Value *v) {
     Node *n;
     int first;
@@ -46,7 +46,7 @@ void print_value(Value *v) {
         case TYPE_ERROR:
             fprintf(stderr, "ERR_SYNTAX_ERROR: %s",v->data ? (char*)v->data : "<no message>");
             break;
-        /* nakonec jsem se rozhodl jen pro vypis hodnot a chyb - pouzival jsem to pro lepsi orientaci ve vypisu */
+        /* nakonec jsem se rozhodl jen pro vypis hodnot a chyb - pouzival jsem je pro lepsi orientaci ve vypisu */
         /*case TYPE_FUNCTION:
             printf("<function>");
             break;
@@ -66,7 +66,11 @@ void print_value(Value *v) {
 }
 
 /*
- Kostra pro scitani a nasobeni
+ * Kostra pro scitani a nasobeni
+ *
+ * -spolecna implementace pro + a *
+ * -provadi sekvencni soucet nebo soucin vsech argumentu
+ * -pri chybe vraci TYPE_ERROR
  */
 static Value* sum_mul_base(List *args, int sum_choice) {
     Node *n;
@@ -126,7 +130,12 @@ static Value* sum_mul_base(List *args, int sum_choice) {
 }
 
 /*
- Kostra pro odecitani a deleni
+ * Kostra pro odecitani a deleni
+ *
+ * -spolecna implementace pro - a /
+ * -provadi sekvencni odcitani nebo podil vsech argumentu
+ * -osetruje deleni 0
+ * -pri chybe vraci TYPE_ERROR
  */
 static Value* sub_dev_base(List *args, int sub_choice) {
     Node *n;
@@ -189,37 +198,30 @@ static Value* sub_dev_base(List *args, int sub_choice) {
     return alloc_value(TYPE_INTEGER, allocate_integer(result));
 }
 
-/*
- scitani +
- */
+/* scitani + */
 Value* builtin_sum(List *args) {
     return sum_mul_base(args,1);
 }
 
-/*
-  odecitani -
-  */
+/* odecitani - */
 Value* builtin_sub(List *args) {
     return sub_dev_base(args,1);
 }
 
-/*
-  nasobeni *
-  */
+/* nasobeni * */
 Value* builtin_mul(List *args) {
     return sum_mul_base(args,0);
 }
 
-
-/*
-  deleni /
-  */
+/* deleni / */
 Value* builtin_dev(List *args) {
     return sub_dev_base(args,0);
 }
 
-/*
- Inkrementace
+/* Inkrementace
+ *
+ * - zvysije hodnotu promenne
+ * - vraci novou hodnotu promenne nebo TYPE_ERROR
  */
 Value* builtin_inc(List *args) {
     Node *n;
@@ -273,8 +275,10 @@ Value* builtin_inc(List *args) {
     return pv;
 }
 
-/*
- Dekrementace
+/* Dekrementace
+ *
+ * - snizuje hodnotu promenne
+ * - vraci novou hodnotu promenne nebo TYPE_ERROR
  */
 Value* builtin_dec(List *args) {
     Node *n;
@@ -327,7 +331,10 @@ Value* builtin_dec(List *args) {
     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
 }
 
-/* najde misto (Value*) pro (nth index list) */
+/* Hledani hodnoty na pozici
+ *
+ * - najde misto (Value*) pro (nth index list)
+ */
 static Value* find_nth_place(Value *expr) {
     List *call;
     Node *n;
@@ -403,7 +410,6 @@ static Value* find_nth_place(Value *expr) {
 }
 
 
-
 /* pomocna funkce pro odstraneni quote vrstev */
 Value* unwrap_symbol_or_quoted(Value *v) {
     Value *u = unwrap_quote_any(v);
@@ -412,10 +418,11 @@ Value* unwrap_symbol_or_quoted(Value *v) {
     return NULL;
 }
 
-
 /*
-  ulozeni do promenne
-  */
+ * Ulozeni do promenne
+ * -podporuje prirazeni do promenne nebo seznamu
+ * -vraci pridanou hodnotu nebo TYPE_ERROR pri chybe
+ */
 Value* builtin_set(List *args) {
     Node *n;
     Value *lhs_expr, *rhs_expr;
@@ -445,14 +452,12 @@ Value* builtin_set(List *args) {
             return rhs;
         }
 
-
         /* ulozeni perzistentni kopie hodnoty do prostredi aby ji neznicil GC */
         Value *rhs_persistent = clone_value_persistent(rhs);
         env_set(name, rhs_persistent);
 
         /* set vrati prirazenou hodnotu */
         return rhs_persistent;
-
     }
 
     /* prirazeni do seznamu pomoci (nth ...) */
@@ -484,7 +489,12 @@ Value* builtin_set(List *args) {
 
 
 /*
- kostra pro shodu a neshodu (== a !=)
+ * Kostra pro shodu a neshodu (== a !=)
+ *  - equal = 1  pro operator =
+ *  - equal = 0  pro operator /=
+ *
+ * -porovnava vse s prvim argumentem
+ * -vraci  symbol "T" nebo "NIL" nebo TYPE_ERROR pri chybe
  */
 static Value* eq_non_eq_base(List *args, int equal) {
     int first;
@@ -498,7 +508,8 @@ static Value* eq_non_eq_base(List *args, int equal) {
         value_true = "T";
         value_false = "NIL";
         operator = "=";
-    } else {
+    }
+    else {
         value_true = "NIL";
         value_false = "T";
         operator = "/=";
@@ -542,22 +553,28 @@ static Value* eq_non_eq_base(List *args, int equal) {
     /* vsechny argumenty vyhovely*/
     return alloc_value(TYPE_SYMBOL, my_strdup(value_true));
 }
-/*
- porovnani na shodu (==)
- */
+/* porovnani na shodu (==) */
 Value* builtin_eq(List *args) {
     return eq_non_eq_base(args, 1);
 }
 
-/*
- porovnani na neshodu (!=)
- */
+/* porovnani na neshodu (!=) */
 Value* builtin_not_eq(List *args) {
     return eq_non_eq_base(args, 0);
 }
 
 /*
- kostra pro vetsi, mensi a vetsi/mensi rovno
+ * Kostra pro vetsi, mensi a vetsi / mensi rovno
+ * Moznosti:
+ *  0  ->  <
+ *  1  ->  >
+ *  2  ->  <=
+ *  3  ->  >=
+ *
+ * Vraci:
+ *   T: pokud podminka plati pro celou sekvenci
+ *   NIL: pokud je porusena
+ *   TYPE_ERROR: pri chybe argumentu
  */
 static Value* compare_sequence(List *args, int option) {
     int former;
@@ -652,36 +669,32 @@ static Value* compare_sequence(List *args, int option) {
     return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }
 
-/*
-porovnani na kazdy dalsi vetsi nez predchozi
- */
+/* porovnani na kazdy dalsi vetsi nez predchozi */
 Value* builtin_next_greater(List *args) {
     return compare_sequence(args, 0);
 }
 
-/*
-porovnani na kazdy dalsi mensi nez predchozi
- */
+/* porovnani na kazdy dalsi mensi nez predchozi */
 Value* builtin_next_smaller(List *args) {
     return compare_sequence(args, 1);
 }
 
-/*
-porovnani na kazdy dalsi vetsi ci roven predchozimu
- */
+/* porovnani na kazdy dalsi vetsi ci roven predchozimu */
 Value* builtin_next_equal_or_greater(List *args) {
     return compare_sequence(args, 2);
 }
 
-/*
-porovnani na kazdy dalsi mensi ci roven predchozimu
- */
+/* porovnani na kazdy dalsi mensi ci roven predchozimu */
 Value* builtin_next_equal_or_smaller(List *args) {
     return compare_sequence(args, 3);
 }
 
-/*
- kostra pro maximum a minimum
+
+/* Kostra pro maximum a minimum
+ * Moznosti:
+ *  0  ->  MIN
+ *  1  ->  MAX
+ * -projde set a vrati bud maximalni nebo minimalni hodnotu, pripadne TYPE_ERROR kdyz nevyhovuji argumenty
  */
 static Value* min_max_base(List *args, int max) {
     /* min max podle booleanu */
@@ -741,20 +754,16 @@ static Value* min_max_base(List *args, int max) {
     return alloc_value(TYPE_INTEGER, allocate_integer(demandedValue));
 }
 
-/*
- vrati maximalni hodnotu
- */
+/* vraceni maximalni hodnoty */
 Value* builtin_max_val(List *args) {
     return min_max_base(args, 1);
 }
-/*
- vrati minimalni hodnotu
- */
+/* vraceni minimalni hodnoty */
 Value* builtin_min_val(List *args) {
     return min_max_base(args, 0);
 }
 
-/* pomocna fce na vsechna pismena velka */
+/* pomocna fce na prevod vsech pismen na velka */
 static char *to_uppercase(const char *s) {
     int len;
     char *out;
@@ -771,7 +780,10 @@ static char *to_uppercase(const char *s) {
 }
 
 /*
- vrati nevyhodnoceny argument
+ * Rekurzivni kopie hodnoty pro QUOTE
+ *
+ * - symboly prevede na UPPERCASE
+ * - seznamy kopiruje prvek po prvku (hluboka kopie)
  */
 Value *builtin_quote_copy(Value *v) {
     /* deklarace */
@@ -786,12 +798,10 @@ Value *builtin_quote_copy(Value *v) {
         return alloc_value(TYPE_SYMBOL, up);
     }
 
-
     /* integer -> ponecha */
     if (v->type == TYPE_INTEGER) {
         node_val = allocate_integer(*(int*)v->data);
         return alloc_value(TYPE_INTEGER, node_val);
-
     }
 
     /* list -> zkopiruje kazdy prvek */
@@ -808,16 +818,14 @@ Value *builtin_quote_copy(Value *v) {
         return alloc_value(TYPE_LIST, new_list);
     }
 
-    return alloc_value(TYPE_ERROR, "quote: unsupported type");
+    return alloc_value(TYPE_ERROR, "(QUOTE): unsupported type");
 }
 
-
-/*
- list
+/* List
+ *
+ * -vytvari list z argumentu
+ * -vrati bud list nebo TYPE_ERROR
  */
-
-
-
 Value* builtin_list(List *args) {
     /* vytvoreni noveho seznamu z argumentu*/
     List *new_list;
@@ -825,7 +833,7 @@ Value* builtin_list(List *args) {
 
     new_list = alloc_list();
     if (!new_list) {
-        return alloc_value(TYPE_ERROR, "list: out of memory");
+        return alloc_value(TYPE_ERROR, "(LIST): out of memory");
     }
 
     n = args->first_node;
@@ -839,13 +847,15 @@ Value* builtin_list(List *args) {
 }
 
 
-/*
- atomicita - kdyz je argument cokoliv jineho nez seznam vrati T
+/* Atomicita
+ *
+ * -kdyz je argument cokoliv jineho nez seznam vrati T, jinak NIL
+ * -pri chybe vrati TYPE_ERROR
  */
 Value* builtin_atom(List *args) {
 
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "atom needs 1 argument");
+        return alloc_value(TYPE_ERROR, "(ATOM): needs 1 argument");
 
     Value *v = args->first_node->value;
 
@@ -859,8 +869,17 @@ Value* builtin_atom(List *args) {
     /* jinak true (T)*/
     return alloc_value(TYPE_SYMBOL, my_strdup("T"));
 }
-/*
- hlededani na indexu - kostra pro funkce car a nth
+
+/* Kostra pro funkce car a nth
+ *
+ * -vyhleda prvek na zadanem indexu v seznamu
+ * Parametry:
+ *  - n: uzel s vyrazem, z ktereho se stane seznam
+ *  - index: pozadovana pozie
+ *  - nth_choice:
+ *        0 -> pro CAR
+ *        1 -> pro NTH
+
  */
 static Value* builtin_index_finder_base(Node *n, int index, int nth_choice) {
     Value *v;
@@ -900,19 +919,24 @@ static Value* builtin_index_finder_base(Node *n, int index, int nth_choice) {
     return builtin_quote_copy(current->value);
 }
 
+/* Vraceni prvku seznamu
+ *
+ * -vraci prvni prvek seznamu nebo TYPE_ERROR
+ */
 Value* builtin_car(List *args) {
     Node *n;
 
     /* musi mit jen 1 argument */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "Error (car): needs 1 argument");
+        return alloc_value(TYPE_ERROR, "(CAR): needs 1 argument");
 
     n = args->first_node;
     return builtin_index_finder_base(n,0,0);
 }
 
-/*
- vraceni n-teho prvku
+/* Vraceni n-teho prvku seznamu
+ *
+ * -vraci n-ty prvek seznamu nebo TYPE_ERROR
  */
 Value* builtin_nth(List *args) {
     Node *n;
@@ -921,29 +945,29 @@ Value* builtin_nth(List *args) {
 
     /* kontrola poctu argumentu */
     if (args->len != 2)
-        return alloc_value(TYPE_ERROR, "Error (nth): needs 2 arguments");
+        return alloc_value(TYPE_ERROR, "(NTH): needs 2 arguments");
 
     /* prvni argument - index */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
     if (v->type != TYPE_INTEGER)
-        return alloc_value(TYPE_ERROR, "Error (nth): first arg must be integer");
+        return alloc_value(TYPE_ERROR, "(NTH): first arg must be integer");
 
     index = *(int*)v->data;
 
-    /*!!!!!!!NEVÍM ZDA MÁ MÍNUS UDĚLAT ERROR NEBO NIL - dle internetu asi error !!!!!!*/
+    /* zaporny index -> error */
     if (index < 0) {
-        /* return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));*/
-        return alloc_value(TYPE_ERROR, my_strdup("Error (nth): index must be >= 0"));
+        return alloc_value(TYPE_ERROR, my_strdup("(NTH): index must be >= 0"));
     }
-    /* kdyz to splnilo podminky - vyhledame index_finder*/
+    /* kdyz to splnilo podminky - vyhledame index_finder */
     /* druhy argument = list */
     n = n->next_node;
     return builtin_index_finder_base(n, index,1);
 }
 
-/*
- vraceni seznamu bez prvniho prvku
+/* *Vraceni seznamu bez prvniho prvku
+ *
+ * -vraci seznam bez prvniho prvku nebo TYPE_ERROR
  */
 Value* builtin_cdr(List *args) {
     Node *n;
@@ -953,14 +977,14 @@ Value* builtin_cdr(List *args) {
 
     /* argument musi mit delku 1 */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(cdr): needs 1 argument");
+        return alloc_value(TYPE_ERROR, "(CDR): needs 1 argument");
 
     /* prvni argument – quoted list */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
 
     if (v->type != TYPE_LIST)
-        return alloc_value(TYPE_ERROR, "(cdr): argument must be list");
+        return alloc_value(TYPE_ERROR, "(CDR): argument must be list");
 
     lst = (List*)v->data;
 
@@ -988,8 +1012,9 @@ Value* builtin_cdr(List *args) {
 }
 
 
-/*
- vraceni delky seznamu
+/* Vraceni delky seznamu
+ *
+ * -vraci delku seznamu nebo TYPE_ERROR
  */
 Value* builtin_length(List *args) {
     Node *n;
@@ -1000,14 +1025,14 @@ Value* builtin_length(List *args) {
 
     /* argument musi mit delku 1 */
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(length): needs 1 argument");
+        return alloc_value(TYPE_ERROR, "(LENGTH): needs 1 argument");
 
     /* prvni argument – quoted list */
     n = args->first_node;
     v = unwrap_quote_any(n->value);
 
     if (v->type != TYPE_LIST)
-        return alloc_value(TYPE_ERROR, "(length): argument must be list");
+        return alloc_value(TYPE_ERROR, "(LENGTH): argument must be list");
 
     list = (List*)v->data;
     length = 0;
@@ -1019,25 +1044,33 @@ Value* builtin_length(List *args) {
         length++;
     }
 
-
     return alloc_value(TYPE_INTEGER, allocate_integer(length));
 }
 
 /*
- break - preruseni cyklu
+ Preruseni cyklu BREAK
  * */
 Value* builtin_brk(List *args) {
     return alloc_value(TYPE_BRK, NULL);
 }
 
-/*
- cyklus while
+/* Cyklus WHILE
+ *
+ * Chovani:
+ *  - vyhodnocuje podminku pred kazdou iteraci
+ *  - vykonava telo cyklu dokud je podminka T
+ *  - okamzite ukoncen BREAK
+ *
+ * Vraci:
+ *  - hodnotu posledniho vykonaneho vyrazu
+ *  - NIL bez alespon jednoho pruchodu
+ *  - TYPE_ERROR pri chybe
  */
 Value* builtin_while(List *args) {
     Node *n = args->first_node;
 
     if (!n)
-        return alloc_value(TYPE_ERROR, "(while): missing condition");
+        return alloc_value(TYPE_ERROR, "(WHILE): missing condition");
 
     Value *cond_expr = n->value;
     n = n->next_node;
@@ -1049,6 +1082,7 @@ Value* builtin_while(List *args) {
 
     Value *last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
+    /* nekonecny cyklus dokud ho nezastavi chyba nebo BREAK*/
     while (1) {
         /* vyhodnoceni podminky*/
         Value *cond = evaluate(cond_expr);
@@ -1099,9 +1133,7 @@ Value* builtin_while(List *args) {
     }
 }
 
-/*
- rekurzivni print
- */
+/* Rekurzivni vypis volany builtin_print */
 static void print_value_rec(Value *v) {
     if (!v) {
         printf("NIL");
@@ -1137,12 +1169,14 @@ static void print_value_rec(Value *v) {
     }
 }
 /*
- vypis hodnot
+ * Vypis hodnot
+ *
+ * -vytiskne hodnotu a vrati NIL
  */
 Value* builtin_print(List *args) {
     Value *v;
     if (args->len != 1)
-        return alloc_value(TYPE_ERROR, "(print): needs exactly 1 arg");
+        return alloc_value(TYPE_ERROR, "(PRINT): needs exactly 1 arg");
 
     v = args->first_node->value;
 
