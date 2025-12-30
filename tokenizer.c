@@ -123,10 +123,14 @@ char **tokenize(const char *input, int *count, int *error) {
         buffer[buf_i] = '\0';
 
         /* vse na lowercase krome T a NIL */
-        if (strcmp(buffer, "T") != 0 && strcmp(buffer, "NIL") != 0) {
+        /*if (strcmp(buffer, "T") != 0 && strcmp(buffer, "NIL") != 0) {
             for (j = 0; buffer[j]; j++) {
                 buffer[j] = tolower((unsigned char)buffer[j]);
             }
+        }*/
+        /* vse na uppercase */
+        for (j = 0; buffer[j]; j++) {
+            buffer[j] = toupper((unsigned char)buffer[j]);
         }
 
         tokens[tok_i] = malloc(strlen(buffer) + 1);

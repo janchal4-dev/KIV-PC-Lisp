@@ -53,12 +53,11 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
             return alloc_value(TYPE_ERROR, "quote: missing expression");
         }
 
-        /* vytvoř seznam (quote inner) */
+        /* vytvori seznam (quote vnitrek) */
         lst = alloc_list();
 
-        /* symbol "quote" – použij my_strdup, ať jsi ANSI-safe */
-        /* printf("%d",lst->len); */
-        list_append(lst, alloc_value(TYPE_SYMBOL, my_strdup("quote")));
+
+        list_append(lst, alloc_value(TYPE_SYMBOL, my_strdup("QUOTE")));
         /*printf("%d",lst->len);*/
         list_append(lst, inner);
         /*printf("kontrola \n");*/

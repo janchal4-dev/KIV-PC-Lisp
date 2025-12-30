@@ -24,8 +24,8 @@ static int is_numeric_operator(const char *op) {
            (strcmp(op, ">=") == 0) ||
            (strcmp(op, "=")  == 0) ||
            (strcmp(op, "/=") == 0) ||
-           (strcmp(op, "max")== 0) ||
-           (strcmp(op, "min")== 0);
+           (strcmp(op, "MAX")== 0) ||
+           (strcmp(op, "MIN")== 0);
 }
 
 /* naopak NIL */
@@ -90,7 +90,7 @@ Value* evaluate(Value *value)
     /* specialni funkce */
 
     /* quote */
-    if (!strcmp(op, "quote")) {
+    if (!strcmp(op, "QUOTE")) {
         if (!arg)
             return alloc_value(TYPE_ERROR, "quote: missing argument");
         return builtin_quote_copy(arg->value);
@@ -132,7 +132,7 @@ Value* evaluate(Value *value)
 
         return evaluate(arg->value);
     }*/
-    if (!strcmp(op, "if")) {
+    if (!strcmp(op, "IF")) {
         /* musí mít aspoň 2 argumenty */
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing condition");
@@ -169,7 +169,7 @@ Value* evaluate(Value *value)
 
 
     /* while */
-    if (!strcmp(op, "while")) {
+    if (!strcmp(op, "WHILE")) {
         List *wargs = alloc_list();
         if (!wargs)
             return alloc_value(TYPE_ERROR, "while: out of memory");
@@ -184,7 +184,7 @@ Value* evaluate(Value *value)
     }
 
     /* set */
-    if (!strcmp(op, "set")) {
+    if (!strcmp(op, "SET")) {
         List *sargs = alloc_list();
         if (!sargs)
             return alloc_value(TYPE_ERROR, "set: out of memory");
@@ -199,7 +199,7 @@ Value* evaluate(Value *value)
     }
 
     /* inc / dec */
-    if (!strcmp(op, "inc") || !strcmp(op, "dec")) {
+    if (!strcmp(op, "INC") || !strcmp(op, "DEC")) {
         if (!arg)
             return alloc_value(TYPE_ERROR, "inc/dec: missing variable");
 
@@ -227,7 +227,7 @@ Value* evaluate(Value *value)
         wrap = (Function_wrapper*)fn_val->data;
 
         /* netisknuti NIL z print */
-        last_call_was_print = (!strcmp(op, "print"));
+        last_call_was_print = (!strcmp(op, "PRINT"));
 
         return wrap->func(args);
     }
@@ -260,7 +260,7 @@ Value* evaluate(Value *value)
     wrap = (Function_wrapper*)fn_val->data;
 
     /* netisknuti NIL z print */
-    last_call_was_print = (!strcmp(op, "print"));
+    last_call_was_print = (!strcmp(op, "PRINT"));
 
     return wrap->func(args);
 }

@@ -115,7 +115,7 @@ Value *unwrap_quote_any(Value *v){
         return v;
 
     if (n->value->type == TYPE_SYMBOL &&
-        strcmp((char*)n->value->data, "quote") == 0)
+        strcmp((char*)n->value->data, "QUOTE") == 0)
     {
         return p->value;
     }

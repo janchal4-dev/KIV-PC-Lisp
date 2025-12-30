@@ -17,13 +17,6 @@
 int return_value = ERR_NO_ERROR;
 
 
-static void print_upper(const char *s) {
-    while (*s) {
-        putchar(toupper((unsigned char)*s));
-        s++;
-    }
-}
-
 void print_expr(Value *v) {
     if (!v) return;
 
@@ -33,8 +26,7 @@ void print_expr(Value *v) {
         if (lst->len == 2) {
             Node *n = lst->first_node;
             if (n->value->type == TYPE_SYMBOL &&
-                strcmp(n->value->data, "quote") == 0) {
-
+                strcmp(n->value->data, "QUOTE") == 0) {
                 printf("'");
                 print_expr(n->next_node->value);
                 return;
@@ -53,7 +45,7 @@ void print_expr(Value *v) {
     }
 
     if (v->type == TYPE_SYMBOL) {
-        print_upper((char *)v->data);
+        printf("%s",(char *)v->data);
         return;
     }
 

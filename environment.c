@@ -38,25 +38,25 @@ void env_init() {
     env_add_builtin("-", builtin_sub);
     env_add_builtin("*", builtin_mul);
     env_add_builtin("/", builtin_dev);
-    env_add_builtin("inc", builtin_inc);
-    env_add_builtin("dec", builtin_dec);
+    env_add_builtin("INC", builtin_inc);
+    env_add_builtin("DEC", builtin_dec);
     env_add_builtin("=", builtin_eq);
     env_add_builtin("/=", builtin_not_eq);
     env_add_builtin("<", builtin_next_greater);
     env_add_builtin(">", builtin_next_smaller);
     env_add_builtin("<=", builtin_next_equal_or_greater);
     env_add_builtin(">=", builtin_next_equal_or_smaller);
-    env_add_builtin("max", builtin_max_val);
-    env_add_builtin("min", builtin_min_val);
-    env_add_builtin("set", builtin_set);
-    env_add_builtin("list", builtin_list);
-    env_add_builtin("atom", builtin_atom);
-    env_add_builtin("car", builtin_car);
-    env_add_builtin("nth", builtin_nth);
-    env_add_builtin("cdr", builtin_cdr);
-    env_add_builtin("length", builtin_length);
-    env_add_builtin("brk", builtin_brk);
-    env_add_builtin("print", builtin_print);
+    env_add_builtin("MAX", builtin_max_val);
+    env_add_builtin("MIN", builtin_min_val);
+    env_add_builtin("SET", builtin_set);
+    env_add_builtin("LIST", builtin_list);
+    env_add_builtin("ATOM", builtin_atom);
+    env_add_builtin("CAR", builtin_car);
+    env_add_builtin("NTH", builtin_nth);
+    env_add_builtin("CDR", builtin_cdr);
+    env_add_builtin("LENGTH", builtin_length);
+    env_add_builtin("BRK", builtin_brk);
+    env_add_builtin("PRINT", builtin_print);
 
 
 

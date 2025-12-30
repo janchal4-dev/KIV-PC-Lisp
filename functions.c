@@ -382,7 +382,7 @@ static Value* find_nth_place(Value *expr) {
     if (!fn_sym || fn_sym->type != TYPE_SYMBOL) {
         return NULL;
     }
-    if (strcmp((char*)fn_sym->data, "nth") != 0) {
+    if (strcmp((char*)fn_sym->data, "NTH") != 0) {
         return NULL;
     }
 
@@ -724,9 +724,9 @@ static Value* min_max_base(List *args, int max) {
 
     /* overeni rovnosti ci nerovnosti */
     if (max) {
-        operator = "max";
+        operator = "MAX";
     } else {
-        operator = "min";
+        operator = "MIN";
     }
 
     if (args->len < 1) {
@@ -903,9 +903,9 @@ static Value* builtin_index_finder_base(Node *n, int index, int nth_choice) {
 
     /* rozhodnuti mezi nth a car */
     if (nth_choice) {
-        function = "(nth)";
+        function = "(NTH)";
     } else {
-        function = "(car)";
+        function = "(CAR)";
     }
 
     if (v->type != TYPE_LIST) {
