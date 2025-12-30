@@ -53,7 +53,9 @@ Value* builtin_while(List *args);
 /* vypis hodnot */
 Value* builtin_print(List *args);
 
-/* verbose mod - zaply */
+/* vypis hodnot pri -v modu*/
+void print_value(Value *v);
+/* -v mod - zaply */
 extern int v_mode_on;
 #endif
 

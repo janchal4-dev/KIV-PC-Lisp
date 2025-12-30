@@ -13,18 +13,14 @@
 int v_mode_on = 0;
 
 /* rerseni problemu s vypisem ve whilu */
-static void print_value(Value *v) {
+void print_value(Value *v) {
     Node *n;
     int first;
     /*if (!v) { printf("NULL"); return; }*/
     if (!v) {
         return;
     }
-/*
-    if (!v_mode_on) {
-        return;
-    }
-*/
+
     switch (v->type) {
         case TYPE_INTEGER:
             printf("%d", *(int*)v->data);
@@ -46,13 +42,17 @@ static void print_value(Value *v) {
             printf(")");
             break;
         }
+        case TYPE_ERROR:
+            /*printf("Error: %s", v->data ? (char*)v->data : "<no message>"); */
+            /*return_value = ERR_SYNTAX_ERROR;*/
+            fprintf(stderr, "ERR_SYNTAX_ERROR: %s",v->data ? (char*)v->data : "<no message>");
+            break;
         /*case TYPE_ERROR:
-            /* v->data je zpravidla char* */
             /*printf("Error: %s", v->data ? (char*)v->data : "<no message>");
             fprintf(stderr, "Error: %s",v->data ? (char*)v->data : "<no message>");
             break;*/
 
-        case TYPE_FUNCTION:
+        /*case TYPE_FUNCTION:
             printf("<function>");
             break;
 
@@ -62,7 +62,7 @@ static void print_value(Value *v) {
 
         case TYPE_BRK:
             printf("<break>");
-            break;
+            break;*/
 
         default:
             /*printf("<unknown type=%d data=%p>", v->type, v->data); */
@@ -95,8 +95,8 @@ static Value* sum_mul_base(List *args, int sum_choice) {
 
     /* overeni ze pracujeme s integerem*/
     /* kontrola argumentu */
-    if (args->len < 1) {
-        sprintf(msg, "Error (%s): needs at least 1 argument", operator);
+    if (args->len < 2) {
+        sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -157,12 +157,10 @@ static Value* sub_dev_base(List *args, int sub_choice) {
 
     n = args->first_node;
 
-    n = args->first_node;
-
     /* overeni ze pracujeme s integerem*/
     /* kontrola argumentu */
-    if (args->len < 1) {
-        sprintf(msg, "Error (%s): needs at least 1 argument", operator);
+    if (args->len < 2) {
+        sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
         return alloc_value(TYPE_ERROR, my_strdup(msg));
     }
 
@@ -1090,9 +1088,14 @@ Value* builtin_while(List *args) {
             return cond;
         }
 
-        /* stale nevim zda printit uvnitr */
-        /*print_value(cond);
-        printf("\n");*/
+        /* vnitrni vypis podminky - jen integer, symbol ci list */
+        if (cond->type == TYPE_SYMBOL || cond->type == TYPE_INTEGER || cond->type == TYPE_LIST) {
+            /* pouze pokud je zaply -v mod */
+            if (v_mode_on) {
+                print_value(cond);
+                printf("\n");
+            }
+        }
 
         /* podminak neni true -> ukonceni cyklu  */
         if (!cond || cond->type != TYPE_SYMBOL || strcmp(cond->data, "T") != 0)
@@ -1107,9 +1110,14 @@ Value* builtin_while(List *args) {
             if (res && res->type == TYPE_ERROR)
                 return res;
 
-            /* stale nevim zda printit uvnitr */
-            /*print_value(res);
-            printf("\n");*/
+            /* vnitrni vypis - jen integer, symbol ci list */
+            if (res->type == TYPE_SYMBOL || res->type == TYPE_INTEGER || res->type == TYPE_LIST) {
+                /* pouze pokud je zaply -v mod */
+                if (v_mode_on) {
+                    print_value(res);
+                    printf("\n");
+                }
+            }
 
             /* break -> ukonceni cyklu */
             if (res && res->type == TYPE_BRK)
@@ -1155,6 +1163,7 @@ static void print_value_rec(Value *v) {
 
         default:
             printf("<unknown>");
+            break;
     }
 }
 /*
