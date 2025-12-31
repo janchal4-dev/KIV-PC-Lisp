@@ -6,8 +6,47 @@
 #include "filereader.h"
 #include "lisp.h"
 
+/*
+ * Pocáteční velikost bufferu pro cteni souboru.
+ * -Buffer se v pripade potreby dynamicky zvetsuje.
+ */
 int buffer_size = 65536;
 
+/* zvetsovani bufferu na dvojnasobek */
+int grow_buffer(char **buffer, int *current_size) {
+    int new_size;
+    char *new_buffer;
+
+    if (!buffer || !*buffer || !current_size) {
+        return ERR_FILE_ACCESS_FAILURE;
+    }
+
+    new_size = (*current_size) * 2;
+    new_buffer = realloc(*buffer, new_size);
+
+    if (!new_buffer) {
+        return ERR_OUT_OF_MEMORY;
+    }
+
+    /* prekopirovani*/
+    *buffer = new_buffer;
+    *current_size = new_size;
+
+    return ERR_NO_ERROR;
+}
+
+/*
+ * Nacte vstupni soubor do jednoho pametoveho bufferu.
+ *
+ * - Odstranuje komentare zacinajici znakem ';'
+ * - Normalizuje bile znaky na jednu mezeru
+ * - Prevede vsechny znaky na uppercase
+ *
+ * - Buffer se alokuje dynamicky a podle potreby
+ * se zvetsuje pomoci realokace.
+ *
+ * - Pri chybe funkce vraci chybovy kod a neuvolneny buffer neni predan.
+ */
 int file_reader(const char *filename, char **out_buffer) {
     FILE *f;
     char *buffer;
@@ -60,12 +99,16 @@ int file_reader(const char *filename, char **out_buffer) {
 
         buffer[pos++] = toupper((unsigned char)c);
 
-        /* chyba 4*/
+        /* zvetseni bufferu */
         if (pos >= buffer_size - 1) {
-            free(buffer);
-            fclose(f);
-            return ERR_FILE_ACCESS_FAILURE;
+            int err = grow_buffer(&buffer, &buffer_size);
+            if (err != ERR_NO_ERROR) {
+                free(buffer);
+                fclose(f);
+                return err;
+            }
         }
+
     }
 
     /* chyba 3*/
@@ -87,7 +130,7 @@ int file_reader(const char *filename, char **out_buffer) {
     return ERR_NO_ERROR;
 }
 
-
+/* Uvolni buffer alokovany funkci file_reader */
 void free_buffer(char *buffer) {
     free(buffer);
 }

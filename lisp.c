@@ -122,3 +122,12 @@ Value *unwrap_quote_any(Value *v){
 
     return v;
 }
+
+/* kopirovac stringu do nove alokovane pameti*/
+char *my_strdup(const char *s) {
+    size_t len = strlen(s) + 1;
+    char *out = malloc(len);
+    if (!out) return NULL;
+    memcpy(out, s, len);
+    return out;
+}

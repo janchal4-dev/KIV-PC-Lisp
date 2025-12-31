@@ -8,11 +8,17 @@
 #include "lisp.h"
 #include "functions.h"
 
-/* globalni overeni print*/
+/*
+ * Globalni priznak pouzivany pro chovani PRINT.
+ *
+ * -Pokud posledni vyhodnocena funkce byla PRINT, interpreter potlaci implicitni tisk hodnoty NIL.
+ *
+ * Tento stav je nezbytny pro interaktivni mod dle zadani
+ */
 int last_call_was_print = 0;
 
 
-/* ciselne operatory */
+/* Test, zda operator patri mezi ciselne operatory */
 static int is_numeric_operator(const char *op) {
     return (strcmp(op, "+")  == 0) ||
            (strcmp(op, "-")  == 0) ||
@@ -28,22 +34,36 @@ static int is_numeric_operator(const char *op) {
            (strcmp(op, "MIN")== 0);
 }
 
-/* naopak NIL */
+/*  Test, zda hodnota reprezentuje symbol NIL */
 static int is_nil(Value *v) {
     return v && v->type == TYPE_SYMBOL && v->data && strcmp((char*)v->data, "NIL") == 0;
 }
-
+/* V pripade ze neni NIL */
 static int is_true(Value *v) {
     return !(v->type == TYPE_SYMBOL && !strcmp(v->data, "NIL"));
 }
 
-
+/*
+ * Hlavni evaluacni funkce interpretu.
+ *
+ * Funkce rekurzivne vyhodnocuje vyrazy jazyka Lisp:
+ * - atomy (cisla, symboly)
+ * - seznamy (funkcni volani, specialni formy)
+ *
+ * Evaluace normalne vola env_seeker, s vyjimkou
+ * specialnich forem jako IF, WHILE, SET a QUOTE,
+ * ktere ridí vlastni evaluacni strategii.
+ *
+ * Funkce vraci:
+ * - vyslednou hodnotu vyrazu
+ * - nebo hodnotu typu TYPE_ERROR pri chybe
+ */
 Value* evaluate(Value *value)
 {
-    List *lst, *args;
-    Node *first, *arg;
+    List *lst, *args, *w_args;
+    Node *first, *arg, *n;
     char *op;
-    Value *fn_val;
+    Value *fn_val, *cond, *then_expr, *else_expr, *ev, *name;
     Function_wrapper *wrap;
 
     /*null */
@@ -64,7 +84,7 @@ Value* evaluate(Value *value)
         return env_seeker(name); /* musí vrátit TYPE_ERROR pokud neexistuje */
     }
 
-    /* list */
+    /*---------- list ----------*/
 
     if (value->type != TYPE_LIST)
         return alloc_value(TYPE_ERROR, "Invalid expression");
@@ -76,7 +96,9 @@ Value* evaluate(Value *value)
         /*return alloc_value(TYPE_ERROR, "Empty list");*/
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
     }
-    /* operator */
+
+
+    /*---------- operator ----------*/
 
     if (!first->value || first->value->type != TYPE_SYMBOL) {
         return alloc_value(TYPE_ERROR, "First element is neither an operator nor a function");
@@ -87,7 +109,7 @@ Value* evaluate(Value *value)
 
     arg = first->next_node;
 
-    /* specialni funkce */
+    /*---------- specialni funkce ---------- */
 
     /* quote */
     if (!strcmp(op, "QUOTE")) {
@@ -96,48 +118,12 @@ Value* evaluate(Value *value)
         return builtin_quote_copy(arg->value);
     }
 
-    /* list (nevyhodnocuje argumenty) */
-    /*if (!strcmp(op, "list")) {
-        List *new = alloc_list();
-        if (!new)
-            return alloc_value(TYPE_ERROR, "list: out of memory");
-
-        while (arg) {
-            list_append(new, builtin_quote_copy(arg->value));
-            arg = arg->next_node;
-        }
-
-        return alloc_value(TYPE_LIST, new);
-    }*/
-
-    /* if */
-    /*if (!strcmp(op, "if")) {
-        if (!arg)
-            return alloc_value(TYPE_ERROR, "if: missing condition");
-
-        Value *cond = evaluate(arg->value);
-        if (cond->type == TYPE_ERROR)
-            return cond;
-
-        arg = arg->next_node;
-        if (!arg)
-            return alloc_value(TYPE_ERROR, "if: missing true branch");
-
-        if (cond->type == TYPE_SYMBOL && !strcmp(cond->data, "T"))
-            return evaluate(arg->value);
-
-        arg = arg->next_node;
-        if (!arg)
-            return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
-
-        return evaluate(arg->value);
-    }*/
     if (!strcmp(op, "IF")) {
         /* musí mít aspoň 2 argumenty */
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing condition");
 
-        Value *cond = evaluate(arg->value);
+        cond = evaluate(arg->value);
         if (cond->type == TYPE_ERROR)
             return cond;
 
@@ -145,7 +131,7 @@ Value* evaluate(Value *value)
         if (!arg)
             return alloc_value(TYPE_ERROR, "if: missing true branch");
 
-        Value *then_expr = arg->value;
+        then_expr = arg->value;
         arg = arg->next_node;
 
         /* bez else větve */
@@ -155,7 +141,7 @@ Value* evaluate(Value *value)
             return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
         }
 
-        Value *else_expr = arg->value;
+        else_expr = arg->value;
 
         /* víc než 3 argumenty = syntaktická chyba */
         if (arg->next_node)
@@ -168,28 +154,28 @@ Value* evaluate(Value *value)
     }
 
 
-    /* while */
+    /*---------- while ----------*/
     if (!strcmp(op, "WHILE")) {
-        List *wargs = alloc_list();
-        if (!wargs)
+        w_args = alloc_list();
+        if (!w_args)
             return alloc_value(TYPE_ERROR, "while: out of memory");
 
-        Node *n = first->next_node;
+        n = first->next_node;
         while (n) {
-            list_append(wargs, n->value); /* RAW AST */
+            list_append(w_args, n->value); /* RAW AST */
             n = n->next_node;
         }
 
-        return builtin_while(wargs);
+        return builtin_while(w_args);
     }
 
-    /* set */
+    /*---------- set ----------*/
     if (!strcmp(op, "SET")) {
         List *sargs = alloc_list();
         if (!sargs)
             return alloc_value(TYPE_ERROR, "set: out of memory");
 
-        Node *n = first->next_node;
+        n = first->next_node;
         while (n) {
             list_append(sargs, n->value); /* RAW AST */
             n = n->next_node;
@@ -198,12 +184,12 @@ Value* evaluate(Value *value)
         return builtin_set(sargs);
     }
 
-    /* inc / dec */
+    /*---------- inc / dec ----------*/
     if (!strcmp(op, "INC") || !strcmp(op, "DEC")) {
         if (!arg)
             return alloc_value(TYPE_ERROR, "inc/dec: missing variable");
 
-        Value *name = unwrap_quote_any(arg->value);
+        name = unwrap_quote_any(arg->value);
         if (!name || name->type != TYPE_SYMBOL)
             return alloc_value(TYPE_ERROR,
                 "inc/dec: first arg must be symbol");
@@ -216,7 +202,7 @@ Value* evaluate(Value *value)
         arg = arg->next_node;
 
         while (arg) {
-            Value *ev = evaluate(arg->value);
+            ev = evaluate(arg->value);
             if (ev->type == TYPE_ERROR)
                 return ev;
             list_append(args, ev);
@@ -232,7 +218,7 @@ Value* evaluate(Value *value)
         return wrap->func(args);
     }
 
-    /* normalni funkce */
+    /*---------- normalni funkce ----------*/
 
     fn_val = env_seeker(op);
     if (!fn_val || fn_val->type != TYPE_FUNCTION || !fn_val->data)
@@ -243,7 +229,7 @@ Value* evaluate(Value *value)
         return alloc_value(TYPE_ERROR, "out of memory");
 
     while (arg) {
-        Value *ev = evaluate(arg->value);
+        ev = evaluate(arg->value);
 
         /* CHYBA ARGUMENTU */
         if (ev->type == TYPE_ERROR)

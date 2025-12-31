@@ -169,11 +169,9 @@ static Value* sub_dev_base(List *args, int sub_choice) {
     result = *(int*)n->value->data;
     n = n->next_node;
 
-
-
     /* odecitaci cyklus */
     while (n) {
-        Value *v = n->value;
+        v = n->value;
 
         if (v->type != TYPE_INTEGER) {
             sprintf(msg, "Error (%s): non-integer", operator);
@@ -225,7 +223,7 @@ Value* builtin_dev(List *args) {
  */
 Value* builtin_inc(List *args) {
     Node *n;
-    Value *name, *val;
+    Value *name, *val, *pv;
     int current, inc_value, new_value;
 
     if (args->len == 0)
@@ -270,7 +268,7 @@ Value* builtin_inc(List *args) {
     new_value = current + inc_value;
 
     /* ulozi zpet do env */
-    Value *pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
+    pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
     env_set((char*)name->data, pv);
     return pv;
 }
@@ -282,7 +280,7 @@ Value* builtin_inc(List *args) {
  */
 Value* builtin_dec(List *args) {
     Node *n;
-    Value *name, *val;
+    Value *name, *val, *pv;
     int current, dec_value, new_value;
 
     if (args->len == 0)
@@ -325,7 +323,7 @@ Value* builtin_dec(List *args) {
     new_value = current - dec_value;
 
     /*env_set((char*)name->data,alloc_value(TYPE_INTEGER, allocate_integer(new_value))); */
-    Value *pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
+    pv = alloc_value_persistent(TYPE_INTEGER, allocate_integer(new_value));
     env_set((char*)name->data, pv);
     return pv;
     return alloc_value(TYPE_INTEGER, allocate_integer(new_value));
@@ -425,7 +423,7 @@ Value* unwrap_symbol_or_quoted(Value *v) {
  */
 Value* builtin_set(List *args) {
     Node *n;
-    Value *lhs_expr, *rhs_expr;
+    Value *lhs_expr, *rhs_expr, *rhs, *rhs_persistent;
     Value *name_sym;
     Value *place;   /* cil prirazeni pro (nth ...) */
 
@@ -445,7 +443,7 @@ Value* builtin_set(List *args) {
         char *name = (char*)name_sym->data;
 
         /* vyhodnoceni prave strany */
-        Value *rhs = evaluate(rhs_expr);
+        rhs = evaluate(rhs_expr);
 
         /* odhaleni chyby */
         if (rhs && rhs->type == TYPE_ERROR) {
@@ -453,7 +451,7 @@ Value* builtin_set(List *args) {
         }
 
         /* ulozeni perzistentni kopie hodnoty do prostredi aby ji neznicil GC */
-        Value *rhs_persistent = clone_value_persistent(rhs);
+        rhs_persistent = clone_value_persistent(rhs);
         env_set(name, rhs_persistent);
 
         /* set vrati prirazenou hodnotu */
@@ -465,7 +463,7 @@ Value* builtin_set(List *args) {
     if (place) {
 
         /* vyhodnoceni prave strany */
-        Value *rhs = evaluate(rhs_expr);
+        rhs = evaluate(rhs_expr);
 
         /* odhaleni chyby */
         if (rhs && rhs->type == TYPE_ERROR) {
@@ -473,7 +471,7 @@ Value* builtin_set(List *args) {
         }
 
         /* ulozeni perzistentni kopie hodnoty do prostredi aby ji neznicil GC */
-        Value *rhs_persistent = clone_value_persistent(rhs);
+        rhs_persistent = clone_value_persistent(rhs);
 
         /* prepsani cilove hodnoty - typu i dat*/
         place->type = rhs_persistent->type;
@@ -853,11 +851,13 @@ Value* builtin_list(List *args) {
  * -pri chybe vrati TYPE_ERROR
  */
 Value* builtin_atom(List *args) {
+    Value *v;
 
-    if (args->len != 1)
+    if (args->len != 1) {
         return alloc_value(TYPE_ERROR, "(ATOM): needs 1 argument");
+    }
 
-    Value *v = args->first_node->value;
+    v = args->first_node->value;
 
     /* zbavi se quote */
     v = unwrap_quote_any(v);
@@ -972,7 +972,7 @@ Value* builtin_nth(List *args) {
 Value* builtin_cdr(List *args) {
     Node *n;
     Value *v;
-    List *lst;
+    List *lst, *new_list;
     Node *current;
 
     /* argument musi mit delku 1 */
@@ -1000,7 +1000,7 @@ Value* builtin_cdr(List *args) {
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
     /* vytvoreni noveho seznamu  */
-    List *new_list = alloc_list();
+    new_list = alloc_list();
 
     /* prekopirovani */
     while (current) {
@@ -1051,6 +1051,10 @@ Value* builtin_length(List *args) {
  Preruseni cyklu BREAK
  * */
 Value* builtin_brk(List *args) {
+    if (args->len != 0) {
+        return alloc_value(TYPE_ERROR, "(BRK): needs no arguments");
+    }
+
     return alloc_value(TYPE_BRK, NULL);
 }
 
@@ -1067,12 +1071,14 @@ Value* builtin_brk(List *args) {
  *  - TYPE_ERROR pri chybe
  */
 Value* builtin_while(List *args) {
-    Node *n = args->first_node;
+    Node *n, *body;
+    Value *cond_expr, *last;
 
+    n = args->first_node;
     if (!n)
         return alloc_value(TYPE_ERROR, "(WHILE): missing condition");
 
-    Value *cond_expr = n->value;
+    cond_expr = n->value;
     n = n->next_node;
 
     if (!n) {
@@ -1080,7 +1086,7 @@ Value* builtin_while(List *args) {
         return alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
     }
 
-    Value *last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
+    last = alloc_value(TYPE_SYMBOL, my_strdup("NIL"));
 
     /* nekonecny cyklus dokud ho nezastavi chyba nebo BREAK*/
     while (1) {
@@ -1106,7 +1112,7 @@ Value* builtin_while(List *args) {
             return last;
 
         /* podminka je true -> vyhodnoceni vnitrku cyklu */
-        Node *body = n;
+        body = n;
         while (body) {
             Value *res = evaluate(body->value);
 

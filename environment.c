@@ -6,7 +6,7 @@
 #include "functions.h"
 #include "gc.h"
 
-
+/* registrace vestavene funkce do globalniho prostredi */
 void env_add_builtin(char *name, BuiltinFn fn) {
     Value *v;
     Function_wrapper *wrap;
@@ -15,10 +15,7 @@ void env_add_builtin(char *name, BuiltinFn fn) {
     wrap->func = fn;
 
     /* garbage collector - registrace */
-    /*gc_register(wrap, GC_KIND_FUNCWRAP);*/
     gc_register_persistent(wrap, GC_KIND_FUNCWRAP);
-
-    /* v = alloc_value(TYPE_FUNCTION, wrap);*/
     v = alloc_value_persistent(TYPE_FUNCTION, wrap);
     env_set(name, v);
 }
@@ -26,13 +23,19 @@ void env_add_builtin(char *name, BuiltinFn fn) {
 
 List *global_env = NULL;
 
-/* inicializace prazdneho seznamu */
-void env_init() {
-    /*global_env = alloc_list();*/
-    global_env = alloc_list_persistent();
+/*
+ * Inicializace globalniho prostredi
+ *
+ * - vytvori prazdny seznam binding
+ * - zaregistruje prostredi v garbage collectoru
+ * - zaregistruje vsechny vestavene funkce jazyka
+ *
+ * - volana jednou pri startu interpreteru
+ */
 
-    /* garbage collector - registrace */
-    gc_set_global_env(global_env);
+void env_init() {
+    /* tvrala alokace */
+    global_env = alloc_list_persistent();
 
     env_add_builtin("+", builtin_sum);
     env_add_builtin("-", builtin_sub);
@@ -59,12 +62,7 @@ void env_init() {
     env_add_builtin("PRINT", builtin_print);
 
 
-
     env_set("if", alloc_value(TYPE_FUNCTION, NULL));
-
-
-
-
 }
 
 /* vyhledani hodnoty promenne */
@@ -88,7 +86,16 @@ Value* env_seeker(char *name) {
     return alloc_value(TYPE_ERROR, "Undefined variable");
 }
 
-
+/*
+ * Vytvoreni trvale kopie hodnoty.
+ *
+ * - Pouziva se za ucelem zabraneni smazani hodnot, ktere potrebuju prezit vice nez jeden pruchod
+ *   mnohonasobne zacykleneho evaluate
+ *
+ * - skalarni hodnoty kopirovany primo
+ * - seznamy hluboce
+ * - vysledna hodnota vzdy trvala
+ */
 Value *clone_value_persistent(Value *src) {
     if (!src) return NULL;
 
@@ -122,16 +129,14 @@ Value *clone_value_persistent(Value *src) {
     }
 }
 
-
-
-/* nastavi promennou */
+/* nastaveni nebo prepsani promenne v globalnim prostredi  */
 void env_set(char *name, Value *new_value)
 {
     Node *node;
     Binding *b;
     Value *stored;
 
-    /* VŽDY uložíme persistent kopii */
+    /* ulozeni trvale kopie */
     stored = clone_value_persistent(new_value);
 
     node = global_env->first_node;
@@ -151,7 +156,7 @@ void env_set(char *name, Value *new_value)
         node = node->next_node;
     }
 
-    /* jinak vytvoříme nový binding */
+    /* jinak vytvori novy binding */
     b = malloc(sizeof(Binding));
     b->name = my_strdup(name);
     b->value = stored;

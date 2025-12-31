@@ -6,8 +6,6 @@
 
 #include "lisp.h"
 
-#define TOKEN_CAPACITY 1024
-
 /* kontrola paru zavorek */
 static int brackets_validation(const char *input) {
     int level, i;
@@ -36,14 +34,63 @@ static int brackets_validation(const char *input) {
     return level == 0;
 }
 
+/* zvetsovani bufferu na dvojnasobek*/
+static int grow_buffer(char **buffer, int *capacity) {
+    int new_capacity;
+    char *tmp;
 
+    new_capacity = (*capacity) * 2;
+    tmp = (char *)realloc(*buffer, new_capacity);
+
+    if (!tmp)
+        return ERR_OUT_OF_MEMORY;
+
+    *buffer = tmp;
+    *capacity = new_capacity;
+    return ERR_NO_ERROR;
+}
+
+/* zvetsovani tokenu pri preteceni na dvojnasobek */
+static int grow_tokens(char ***tokens, int *capacity) {
+    int new_capacity;
+    char **tmp;
+
+    new_capacity = (*capacity) * 2;
+    tmp = (char **)realloc(*tokens, new_capacity * sizeof(char *));
+
+    if (!tmp)
+        return ERR_OUT_OF_MEMORY;
+
+    *tokens = tmp;
+    *capacity = new_capacity;
+    return ERR_NO_ERROR;
+}
+
+
+/*
+ * Funkce tokenize:
+ *
+ * - Vraci bud
+ *   - platne pole tokenu (char **),
+ *   - nebo NULL v pripade chyby
+ *
+ * - Parametr *error slouzi k predani chyboveho kodu pro main v pripade vraceni NULL
+ */
 char **tokenize(const char *input, int *count, int *error) {
     char **tokens;
-    char buffer[TOKEN_CAPACITY];
-    int buf_i;
-    int tok_i;
+    char *buffer;
+    int buf_i, tok_i;
     int i,j;
     char c;
+
+    int tokens_capacity;
+    int buffer_capacity;
+
+    tokens = NULL;
+    buffer = NULL;
+
+    tokens_capacity = 8;
+    buffer_capacity = 16;
 
     buf_i = 0;
     tok_i = 0;
@@ -57,23 +104,18 @@ char **tokenize(const char *input, int *count, int *error) {
         return NULL;
     }
 
-    tokens = malloc(TOKEN_CAPACITY * sizeof(char*));
+    tokens = (char **)malloc(tokens_capacity * sizeof(char *));
+    buffer = (char *)malloc(buffer_capacity);
 
     /* kontrola pameti */
-    if (!tokens) {
+    if (!tokens || !buffer) {
+        free(tokens);
+        free(buffer);
         *error = ERR_OUT_OF_MEMORY;
         return NULL;
     }
 
     while (input[i] != '\0') {
-        /* test preteceni */
-        if (tok_i >= TOKEN_CAPACITY) {
-            *error = ERR_OUT_OF_MEMORY;
-            free_tokens(tokens, tok_i);
-            return NULL;
-        }
-
-
         c = input[i];
 
         /* komentar ==> zakomentovani celeho zbytku radku */
@@ -89,16 +131,29 @@ char **tokenize(const char *input, int *count, int *error) {
             continue;
         }
 
-        /* zavorky !!! pridan i apostrof pro funkci quote a promenne */
+        /* zavorky, pridan i apostrof pro funkci quote a promenne */
         if (c == '(' || c == ')' || c == '\'') {
             /* tokens[tok_i] = malloc(2*sizeof(char)); */
-            tokens[tok_i] = malloc(2);
             /*printf("kontrola |%c| \n", c); */
-            /* kontrola pameti */
+
+            /* kontrola preteceni */
+            if (tok_i >= tokens_capacity) {
+                if (grow_tokens(&tokens, &tokens_capacity) != ERR_NO_ERROR) {
+                    free(buffer);
+                    free_tokens(tokens, tok_i);
+                    *error = ERR_OUT_OF_MEMORY;
+                    return NULL;
+                }
+            }
+            tokens[tok_i] = malloc(2);
+            /* kontrola alokace */
             if (!tokens[tok_i]) {
+                free(buffer);
+                free_tokens(tokens, tok_i);
                 *error = ERR_OUT_OF_MEMORY;
                 return NULL;
             }
+
             tokens[tok_i][0] = c;
             tokens[tok_i][1] = '\0';
             tok_i++;
@@ -108,13 +163,16 @@ char **tokenize(const char *input, int *count, int *error) {
 
         /* symbol nebo cislo */
         buf_i = 0;
-        while (input[i] != '\0' && !isspace((unsigned char)input[i]) && input[i] != '(' &&
-               input[i] != ')' && input[i] != ';')
+        while (input[i] != '\0' && !isspace((unsigned char)input[i]) && input[i] != '(' && input[i] != ')' && input[i] != ';')
         {
-            /* kontrola velikosti */
-            if (buf_i >= 255) {
-                *error = ERR_OUT_OF_MEMORY;
-                return NULL;
+            /* kontrola preteceni */
+            if (buf_i + 1 >= buffer_capacity) {
+                if (grow_buffer(&buffer, &buffer_capacity) != ERR_NO_ERROR) {
+                    free(buffer);
+                    free_tokens(tokens, tok_i);
+                    *error = ERR_OUT_OF_MEMORY;
+                    return NULL;
+                }
             }
             buffer[buf_i++] = input[i];
             i++;
@@ -122,23 +180,36 @@ char **tokenize(const char *input, int *count, int *error) {
 
         buffer[buf_i] = '\0';
 
-        /* vse na lowercase krome T a NIL */
-        /*if (strcmp(buffer, "T") != 0 && strcmp(buffer, "NIL") != 0) {
-            for (j = 0; buffer[j]; j++) {
-                buffer[j] = tolower((unsigned char)buffer[j]);
-            }
-        }*/
         /* vse na uppercase */
         for (j = 0; buffer[j]; j++) {
             buffer[j] = toupper((unsigned char)buffer[j]);
         }
 
+        /* kontrola preteceni */
+        if (tok_i >= tokens_capacity) {
+            if (grow_tokens(&tokens, &tokens_capacity) != ERR_NO_ERROR) {
+                free(buffer);
+                free_tokens(tokens, tok_i);
+                *error = ERR_OUT_OF_MEMORY;
+                return NULL;
+            }
+        }
+
+
         tokens[tok_i] = malloc(strlen(buffer) + 1);
+        /* kontrola alokace */
+        if (!tokens[tok_i]) {
+            free(buffer);
+            free_tokens(tokens, tok_i);
+            *error = ERR_OUT_OF_MEMORY;
+            return NULL;
+        }
+
         strcpy(tokens[tok_i], buffer);
         tok_i++;
 
     }
-
+    free(buffer);
     *count = tok_i;
     return tokens;
 }
@@ -146,6 +217,11 @@ char **tokenize(const char *input, int *count, int *error) {
 
 void free_tokens(char **tokens, int count) {
     int i;
+
+    if (!tokens) {
+        return;
+    }
+
     for (i = 0; i < count; i++)
         free(tokens[i]);
 

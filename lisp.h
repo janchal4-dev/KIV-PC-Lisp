@@ -53,15 +53,8 @@ typedef struct {
     BuiltinFn func;
 } Function_wrapper;
 
-/* !!!!!!!!!!!!!!!  tohle vsechno musí nutně z .h to by mi Ekstein zabil */
 /* kopirovac stringu do nove alokovane pameti*/
-static char *my_strdup(const char *s) {
-    size_t len = strlen(s) + 1;
-    char *out = malloc(len);
-    if (!out) return NULL;
-    memcpy(out, s, len);
-    return out;
-}
+char *my_strdup(const char *s);
 
 /* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
 Value *unwrap_quote_any(Value *v);

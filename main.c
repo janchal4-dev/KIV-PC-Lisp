@@ -13,17 +13,22 @@
 #include "functions.h"
 #include "gc.h"
 
-/* navratova hodnota - vychoze 0 */
+/* Globalni navratova hodnota - vychoze nastavena na 0 */
 int return_value = ERR_NO_ERROR;
 
+/* Rekurzivni tisk vyrazu AST*/
 void print_expr(Value *v) {
-    if (!v) return;
+    Node *n, *cur;
+    List *lst;
+    if (!v) {
+        return;
+    }
 
     if (v->type == TYPE_LIST) {
-        List *lst = v->data;
+        lst = v->data;
 
         if (lst->len == 2) {
-            Node *n = lst->first_node;
+            n = lst->first_node;
             if (n->value->type == TYPE_SYMBOL &&
                 strcmp(n->value->data, "QUOTE") == 0) {
                 printf("'");
@@ -33,7 +38,7 @@ void print_expr(Value *v) {
         }
 
         printf("(");
-        Node *cur = lst->first_node;
+        cur = lst->first_node;
         while (cur) {
             print_expr(cur->value);
             if (cur->next_node) printf(" ");
@@ -54,7 +59,13 @@ void print_expr(Value *v) {
     }
 }
 
-
+/*
+ * Interaktivni rezim interpretu
+ *
+ * - Cte vstup radek po radku a rovnou vyhodnocuje
+ * - Stav prostredi zachovan mezi vstupy
+ * - Ukoncen chybou nebo prikazem (quit)
+ */
 int interactive_mode() {
     int tokens_pos, tokens_count, line_number, i, tokens_error;
     char input[256];
@@ -149,14 +160,19 @@ int interactive_mode() {
     return ERR_NO_ERROR;
 }
 
+/*
+ * Souborovy rezim interpretu
+ *
+ * - Nacte cely vstupni soubor do pameti a rovnou vyhodnoti
+ * - Volitelne vypisuje uz behem evaluace prikazem -v
+ */
 int file_read_mode(char *filename ,int v_mode) {
-    int tokens_pos, tokens_count, printed, tokens_error, line_num, buffer_i;
+    int tokens_pos, tokens_count, printed, tokens_error, line_num;
     char **tokens;
     Value *expressions;
     Value *result;
     char *buffer;
     int read_error;
-    int i;
 
     line_num = 1;
 
@@ -184,7 +200,6 @@ int file_read_mode(char *filename ,int v_mode) {
         return read_error;
     }
 
-    buffer_i = 0;
     tokens_pos = 0;
     tokens_count = 0;
     tokens = tokenize(buffer, &tokens_count, &tokens_error);
@@ -244,9 +259,10 @@ int file_read_mode(char *filename ,int v_mode) {
     return ERR_NO_ERROR;
 }
 
-
-
-
+/*
+ * Hlavni vstup
+ * -jen zpracovava argumenty, rozhoduje o rezimu a vraci chybove hodnoty
+ */
 int main(int argc, char *argv[]) {
     /*int return_value = ERR_NO_ERROR;*/
     int i;

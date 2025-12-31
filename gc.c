@@ -5,28 +5,19 @@
 #include "environment.h"
 #include "functions.h"
 
-typedef enum {
-    GC_LIFETIME_TEMP,
-    GC_LIFETIME_PERSISTENT
-} GCLifetime;
-
-
-/* zaznam o jednom objektu - dát do .h nakonec*/
-typedef struct GCObject {
-    void *ptr;
-    int kind;
-    /*int marked;*/
-    GCLifetime lifetime;
-    struct GCObject *next;
-} GCObject;
-
-
 /* spojovy seznam registrovanych objektu */
 static GCObject *gc_objects = NULL;
 
 static List *gc_global_env = NULL;
 
-void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
+/*
+ * Interni funkce pro registraci objektu do GC.
+ *
+ * - Alokuje zaznam GCObject
+ * - Nastavi typ objektu a jeho zivotnost
+ * - Vlozi zaznam na zacatek seznamu
+ */
+static void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
 {
     GCObject *obj;
 
@@ -49,47 +40,33 @@ void gc_register_internal(void *ptr, GCKind kind, GCLifetime lifetime)
     gc_objects = obj;
 }
 
-
+/*
+ * Registrace docasneho objektu.
+ *
+ * - k uvolneni dojde po dokonceni jedne evaluace vyrazu.
+ */
 void gc_register(void *ptr, GCKind kind) {
     gc_register_internal(ptr, kind, GC_LIFETIME_TEMP);
 }
 
+/*
+ * Registrace trvaleho objektu.
+ *
+ * - k uvolneni dojde po dokonceni behu celeho porgramu
+ */
 void gc_register_persistent(void *ptr, GCKind kind) {
     gc_register_internal(ptr, kind, GC_LIFETIME_PERSISTENT);
 }
 
 
-void gc_set_global_env(List *env)
-{
-    gc_global_env = env;
-}
-
-/* Zatím prázdné – doděláme v dalších krocích */
-void gc_collect00(Value *root)
-{
-    (void)root;
-    /* TODO: implementace mark-and-sweep v dalších krocích */
-}
-
-void gc_shutdown00(void)
-{
-    GCObject *obj;
-    GCObject *next;
-
-    /* Zatím jen uvolníme metadata GC, ne samotné objekty.
-       O skutečné uvolňování dat se postaráme později. */
-
-    obj = gc_objects;
-    while (obj != NULL) {
-        next = obj->next;
-        free(obj);
-        obj = next;
-    }
-
-    gc_objects = NULL;
-    gc_global_env = NULL;
-}
-
+/*
+ * Uvolneni skutecneho objektu podle jeho druhu.
+ *
+ * - Funkce rozlisuje typy objektu a provadi korektni
+ * - uvolneni vnitrnich struktur (napr. jmeno bindingu,
+ * data symbolu).
+ *
+ */
 static void gc_free_object_payload(GCObject *obj)
 {
     switch (obj->kind) {
@@ -126,6 +103,13 @@ static void gc_free_object_payload(GCObject *obj)
     }
 }
 
+/*
+ * Uvolneni vsech docasnych objektu.
+ *
+ * - Funkce prochazi seznam registrovanych objektua odstrani ty, ktere byly oznaceny jako docasne.
+ * - Persistentni objekty zustavaji zachovany.
+ * - Tento mechanizmus simuluje chovani jednoduchy generacni pameti.
+ */
 
 void gc_free_temporaries(void)
 {
@@ -136,7 +120,7 @@ void gc_free_temporaries(void)
         GCObject *next = curr->next;
 
         if (curr->lifetime == GC_LIFETIME_TEMP) {
-            /* uvolni samotný objekt podle kind */
+            /* uvolni samotny objekt podle kind */
             gc_free_object_payload(curr);
 
             if (prev)
@@ -153,6 +137,11 @@ void gc_free_temporaries(void)
     }
 }
 
+/*
+ * Uvolneni vsech objektu spravovanych garbage collectorem.
+ *
+ * - Funkce je volana tesne pred ukoncenim programu a slouzi k uplnemu uklidu pameti.
+ */
 void gc_free_everything(void)
 {
     GCObject *curr = gc_objects;
@@ -167,151 +156,3 @@ void gc_free_everything(void)
     gc_objects = NULL;
     gc_global_env = NULL;
 }
-
-
-
-
-
-void gc_free_everything000000(void)
-{
-    GCObject *curr;
-    GCObject *prev;
-    GCObject *next;
-    Value *v;
-    List *lst;
-    Node *node;
-    Binding *b;
-    Function_wrapper *fw;
-    int *ip;
-
-    /* 1. pruchod – uvolneni NODE, BINDING, FUNCWRAP */
-    prev = NULL;
-    curr = gc_objects;
-    while (curr != NULL) {
-        next = curr->next;
-
-        if (curr->kind == GC_KIND_NODE ||
-            curr->kind == GC_KIND_BINDING ||
-            curr->kind == GC_KIND_FUNCWRAP) {
-
-            if (curr->kind == GC_KIND_NODE) {
-                node = (Node *)curr->ptr;
-                if (node != NULL) {
-                    /* node->value má vlastní GCObject – nefreeovat */
-                    free(node);
-                }
-            } else if (curr->kind == GC_KIND_BINDING) {
-                b = (Binding *)curr->ptr;
-                if (b != NULL) {
-                    /* name je strdupovaný řetězec */
-                    free(b->name);
-                    /* b->value má vlastní GCObject – nefreeovat */
-                    free(b);
-                }
-            }else if (curr->kind == GC_KIND_FUNCWRAP) {
-                fw = (Function_wrapper *)curr->ptr;
-                if (fw != NULL) {
-                    free(fw);
-                }
-
-            }
-
-            if (prev == NULL) {
-                gc_objects = next;
-            } else {
-                prev->next = next;
-            }
-            free(curr);
-        } else {
-            prev = curr;
-        }
-
-        curr = next;
-    }
-
-    /* 2. przchod – uvolneni VALUE */
-    prev = NULL;
-    curr = gc_objects;
-    while (curr != NULL) {
-        next = curr->next;
-
-        if (curr->kind == GC_KIND_VALUE) {
-            v = (Value *)curr->ptr;
-            if (v != NULL) {
-                /* INTEGER a LIST data se uvolní zvlášť */
-                if (v->type == TYPE_SYMBOL) {
-                    free(v->data);
-                }
-                /* TYPE_INTEGER: v->data je int*, uvolní se v GC_KIND_INT */
-                /* TYPE_LIST: v->data je List*, uvolní se v GC_KIND_LIST */
-                free(v);
-            }
-
-            if (prev == NULL) {
-                gc_objects = next;
-            } else {
-                prev->next = next;
-            }
-            free(curr);
-        } else {
-            prev = curr;
-        }
-
-        curr = next;
-    }
-
-    /* 3. pruchod – uvolneni LIST */
-    prev = NULL;
-    curr = gc_objects;
-    while (curr != NULL) {
-        next = curr->next;
-
-        if (curr->kind == GC_KIND_LIST) {
-            lst = (List *)curr->ptr;
-            if (lst != NULL) {
-                /* Nodes uz pryc z prvniho pruchodu */
-                free(lst);
-            }
-
-            if (prev == NULL) {
-                gc_objects = next;
-            } else {
-                prev->next = next;
-            }
-            free(curr);
-        } else {
-            prev = curr;
-        }
-
-        curr = next;
-    }
-
-    /* 4. pruchod – uvolneni INT */
-    prev = NULL;
-    curr = gc_objects;
-    while (curr != NULL) {
-        next = curr->next;
-
-        if (curr->kind == GC_KIND_INT) {
-            ip = (int *)curr->ptr;
-            if (ip != NULL) {
-                free(ip);
-            }
-
-            if (prev == NULL) {
-                gc_objects = next;
-            } else {
-                prev->next = next;
-            }
-            free(curr);
-        } else {
-            prev = curr;
-        }
-
-        curr = next;
-    }
-
-    gc_objects = NULL;
-    gc_global_env = NULL;
-}
-

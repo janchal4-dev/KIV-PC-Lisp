@@ -32,8 +32,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
     char *one_tok, *sym;
     List *lst;
     int *n;
-    Value *elem, *v;
-
+    Value *elem, *v, *inner;
 
     if (*pos >= count) {
         return NULL;
@@ -48,7 +47,7 @@ Value *parse_tokens(char **tokens, int *pos, int count) {
         (*pos)++;
 
         /*kontrola ze nasleduje vyraz */
-        Value *inner = parse_tokens(tokens, pos, count);
+        inner = parse_tokens(tokens, pos, count);
         if (!inner) {
             return alloc_value(TYPE_ERROR, "(QUOTE): missing expression");
         }
