@@ -5,7 +5,16 @@
 #include "gc.h"
 #include "stdio.h"
 
-/* alokace docasna - jen pro jeden pruchod*/
+/*
+ * Alokace docasne hodnoty interpretu.
+ *
+ * Funkce vytvori strukturu Value, ktera je:
+ *  - platna pouze po dobu jednoho evaluacniho kroku
+ *  - automaticky uvolnena volanim gc_free_temporaries()
+ *
+ * Pouziva se pro mezivysledky vyhodnoceni vyrazu,
+ * ktere nemusi prezit konec aktualni evaluace.
+ */
 Value *alloc_value(Value_type type, void *data) {
     Value *v;
 
@@ -22,7 +31,19 @@ Value *alloc_value(Value_type type, void *data) {
 
     return v;
 }
-/* alokace trvala - uvolneni az na konci behu programu */
+
+
+/*
+ * Alokace persistentni hodnoty interpretu.
+ *
+ * Tato funkce se pouziva pro hodnoty, ktere musi
+ * prezit cely beh programu, napriklad:
+ *  - hodnoty ulozene v prostredi
+ *  - builtin funkce
+ *
+ * Pri selhani alokace je program okamzite ukoncen,
+ * protoze dalsi beh by vedl k nekonzistentnimu stavu.
+ */
 Value *alloc_value_persistent(Value_type type, void *data) {
     Value *v;
 
@@ -41,17 +62,16 @@ Value *alloc_value_persistent(Value_type type, void *data) {
     return v;
 }
 
-int *allocate_integer00(int n) {
-    int *p = malloc(sizeof(int));
-    if (!p) {
-        /*return NULL;*/
-        fprintf(stderr, "Error: Out of memory\n");
-        gc_free_everything();
-        exit(ERR_OUT_OF_MEMORY);
-    }
-    *p = n;
-    return p;
-}
+
+/*
+ * Alokace celeho cisla spravovaneho GC.
+ *
+ * Hodnota je alokovana samostatne a zaregistrovana
+ * v garbage collectoru.
+ *
+ * Varianta allocate_integer vytvari docasnou hodnotu,
+ * ktera je uvolnena po dokonceni evaluace.
+ */
 int *allocate_integer(int n)
 {
     int *p;
@@ -72,6 +92,13 @@ int *allocate_integer(int n)
     return p;
 }
 
+
+/*
+ * Alokace persistentniho celeho cisla.
+ *
+ * Pouziva se pri ukladani hodnot do prostredi,
+ * aby nebyly odstraneny pri cisteni docasne pameti.
+ */
 int *allocate_integer_persistent(int n)
 {
     int *p;
@@ -93,7 +120,18 @@ int *allocate_integer_persistent(int n)
 }
 
 
-/* pokud dostanu symbol nebo (quote symbol) tak vratim vnitrek */
+/*
+ * Odstraneni QUOTE obalu z vyrazu.
+ *
+ * Pokud je hodnota ve tvaru: (QUOTE x)
+ *      funkce vrati primo hodnotu x.
+ *
+ * Pokud hodnota QUOTE neobsahuje,
+ *      vrati se puvodni hodnota beze zmeny.
+ *
+ * Funkce je pouzivana pro jednotne zpracovani
+ * symbolu a citovanych vyrazu.
+ */
 Value *unwrap_quote_any(Value *v){
     List *lst;
     Node *n, *p;
@@ -123,7 +161,14 @@ Value *unwrap_quote_any(Value *v){
     return v;
 }
 
-/* kopirovac stringu do nove alokovane pameti*/
+
+/*
+ * Vlastni implementace strdup.
+ *
+ * Alokuje novy retezec a zkopiruje obsah vstupu.
+ * Pouziva se pro vytvareni symbolu a chybovych
+ * hlasek bez sdileni pameti.
+ */
 char *my_strdup(const char *s) {
     size_t len = strlen(s) + 1;
     char *out = malloc(len);

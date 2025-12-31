@@ -215,6 +215,7 @@ char **tokenize(const char *input, int *count, int *error) {
 }
 
 
+/* uvolneni pole tokenu kdyz uz byly pouzity*/
 void free_tokens(char **tokens, int count) {
     int i;
 

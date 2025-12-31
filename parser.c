@@ -8,6 +8,7 @@
 #include "list.h"
 #include "gc.h"
 
+/* Test, zda retezec reprezentuje cele cislo */
 static int is_integer(const char *s) {
     /* pokud obsahuje cislo znamenko zjisti zda je cislo na dalsim indexu */
     if (*s == '+' || *s == '-') {
@@ -28,6 +29,26 @@ static int is_integer(const char *s) {
     return 1;
 }
 
+
+/*
+ * Rekurzivni syntakticky analyzator (parser).
+ *
+ * Funkce prevadi sekvenci tokenu na AST (abstraktni
+ * syntakticky strom) reprezentovany strukturami Value.
+ *
+ * Parser pracuje rekurzivne:
+ *  - seznamy vytvari pri narazeni na '('
+ *  - atomy prevadi na integer nebo symbol
+ *  - podporuje syntakticky cukr apostrofu (')
+ *
+ * Parametry:
+ *  - tokens : pole tokenu z tokenizeru
+ *  - pos    : aktualni pozice v poli tokenu
+ *  - count  : celkovy pocet tokenu
+ *
+ * Funkce posunuje *pos podle toho,
+ * kolik tokenu spotrebuje.
+ */
 Value *parse_tokens(char **tokens, int *pos, int count) {
     char *one_tok, *sym;
     List *lst;

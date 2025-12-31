@@ -9,10 +9,22 @@
 #include "environment.h"
 #include "evaluation.h"
 
-/* globalni promenna pro zapinani / vypinani -v modu*/
+/*
+ * Globalni prepinac verbose modu (-v).
+ *
+ * Pokud je zapnut, interpreter vypisuje
+ * mezivysledky evaluace (napr. ve WHILE).
+ */
 int v_mode_on = 0;
 
-/* Rekurzivni vypis hodnoty interpretu */
+
+/*
+ * Rekurzivni vypis hodnoty interpretu.
+ *
+ * Pouziva se predevsim ve verbose (-v) modu
+ * pro prehledne zobrazeni struktury hodnot.
+ *
+ */
 void print_value(Value *v) {
     Node *n;
     int first;
@@ -153,7 +165,6 @@ static Value* sub_dev_base(List *args, int sub_choice) {
 
     n = args->first_node;
 
-    /* overeni ze pracujeme s integerem*/
     /* kontrola argumentu */
     if (args->len < 2) {
         sprintf(msg, "Error (%s): needs at least 2 arguments", operator);
@@ -1048,8 +1059,11 @@ Value* builtin_length(List *args) {
 }
 
 /*
- Preruseni cyklu BREAK
- * */
+ * BREAK.
+ *
+ * -Pouziva se uvnitr WHILE k okamzitemu ukonceni cyklu.
+ */
+
 Value* builtin_brk(List *args) {
     if (args->len != 0) {
         return alloc_value(TYPE_ERROR, "(BRK): needs no arguments");
